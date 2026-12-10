@@ -1,0 +1,35 @@
+---
+description: Locator priority and flakiness rules for mobile POM (Appium)
+alwaysApply: true
+---
+
+When writing or reviewing locators in `pages/android/locators`, `pages/ios/locators`, or MCP-generated code:
+
+## Priority (use the best available on that element)
+
+1. **Accessibility ID** — Android `content-desc` / iOS `accessibilityIdentifier` → `AppiumBy.accessibilityId("…")`
+2. **Resource ID (Android)** — `com.app:id/element` → `AppiumBy.id("…")` (stable if IDs are not dynamic)
+3. **iOS name / label (exact)** — `AppiumBy.iOSNsPredicateString("name == '…'")` or `label ==` when unique
+4. **Platform-specific ID-based selectors** — UiAutomator **only** with `resourceId("…")`, not `text`/`instance`
+5. **XPath or text contains** — **last resort**; document why higher tiers are impossible
+
+Never use in committed locators without explicit approval in a code comment:
+- XPath with **indexes** `(//…)[2]`, long absolute paths
+- `instance(n)` / `nth-child` (break when layout changes)
+- **textContains** / **CONTAINS** on visible copy (i18n, truncation, typography)
+- **Coordinates** or fixed `x,y` taps
+- **Class name only** (too broad)
+
+## Flakiness review (must call out in PR / generated code)
+
+Mark with `// FLAKY:` and a short reason when using tier 4–5 or optional config-driven text.
+
+Prefer asking devs to add **accessibility IDs** over adding XPath.
+
+## appium-mcp
+
+From `generate_locators`, prefer entries with `"accessibility id"` or `"id"` / `resourceId`. Do not paste raw XPath from MCP into page objects unless tier 1–2 are missing.
+
+## Reference
+
+Full detail: `docs/LOCATOR_STRATEGY.md`

@@ -1,0 +1,121 @@
+package com.mobile.automation.pages.common;
+
+import com.mobile.automation.config.Platform;
+import com.mobile.automation.pages.android.locators.AndroidDrawerLocators;
+import com.mobile.automation.pages.common.locators.DrawerLocators;
+import com.mobile.automation.pages.ios.locators.IosDrawerLocators;
+import com.mobile.automation.utils.WaitHelper;
+import io.appium.java_client.AppiumBy;
+import io.appium.java_client.AppiumDriver;
+import java.time.Duration;
+import org.openqa.selenium.By;
+
+public class DrawerPage extends BasePage {
+
+  private final Platform platform;
+  private final DrawerLocators locators;
+
+  public DrawerPage(AppiumDriver driver, Platform platform) {
+    super(driver);
+    this.platform = platform;
+    this.locators =
+        switch (platform) {
+          case ANDROID -> new AndroidDrawerLocators();
+          case IOS -> new IosDrawerLocators();
+        };
+  }
+
+  public void waitForDrawer() {
+    WaitHelper.visible(driver, locators.drawerUserName());
+  }
+
+  public void openSettings() {
+    waitForDrawer();
+    tap(locators.settingsEntry());
+  }
+
+  public void tapLogOut() {
+    waitForDrawer();
+    scrollLogOutIntoView();
+    tap(locators.logOutRow());
+  }
+
+  public void expandDrawerCategory(String categoryTitle) {
+    waitForDrawer();
+    scrollDrawerTitleIntoView(categoryTitle);
+    tap(locators.drawerCategoryTitle(categoryTitle));
+  }
+
+  public void openDrawerExpandedItem(String itemLabel) {
+    scrollDrawerItemIntoView(itemLabel);
+    tap(locators.drawerExpandedItem(itemLabel));
+  }
+
+  /** Android Execution MOB-RR-004: Drawer → Seller Area → Store Information. */
+  public void openSellerStoreInformation() {
+    expandDrawerCategory("Seller Area");
+    openDrawerExpandedItem("Store Information");
+  }
+
+  public void openMyListing() {
+    expandDrawerCategory("Seller Area");
+    openDrawerExpandedItem("My Listing");
+  }
+
+  public void openPartnershipProgramsItem(String expandedItemLabel) {
+    expandDrawerCategory("Partnership Programs");
+    openDrawerExpandedItem(expandedItemLabel);
+  }
+
+  private void scrollDrawerTitleIntoView(String title) {
+    if (platform != Platform.ANDROID) {
+      WaitHelper.visible(driver, locators.drawerCategoryTitle(title), Duration.ofSeconds(15));
+      return;
+    }
+    By target = locators.drawerCategoryTitle(title);
+    if (!WaitHelper.isVisibleWithin(driver, target, Duration.ofSeconds(2))) {
+      driver.findElement(
+          AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/rv_category\"))"
+                  + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/listTitle\")"
+                  + ".text(\""
+                  + title.replace("\"", "\\\"")
+                  + "\"));"));
+    }
+    WaitHelper.visible(driver, target, Duration.ofSeconds(15));
+  }
+
+  private void scrollDrawerItemIntoView(String label) {
+    if (platform != Platform.ANDROID) {
+      WaitHelper.visible(driver, locators.drawerExpandedItem(label), Duration.ofSeconds(15));
+      return;
+    }
+    By target = locators.drawerExpandedItem(label);
+    if (!WaitHelper.isVisibleWithin(driver, target, Duration.ofSeconds(2))) {
+      driver.findElement(
+          AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/rv_category\"))"
+                  + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/expandedListItem\")"
+                  + ".text(\""
+                  + label.replace("\"", "\\\"")
+                  + "\"));"));
+    }
+    WaitHelper.visible(driver, target, Duration.ofSeconds(15));
+  }
+
+  private void scrollLogOutIntoView() {
+    if (platform != Platform.ANDROID) {
+      WaitHelper.visible(driver, locators.logOutRow());
+      return;
+    }
+    By logOut = locators.logOutRow();
+    if (WaitHelper.isVisibleWithin(driver, logOut, Duration.ofSeconds(2))) {
+      return;
+    }
+    driver.findElement(
+        AppiumBy.androidUIAutomator(
+            "new UiScrollable(new UiSelector().scrollable(true))"
+                + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/llLogOut\"));"));
+    WaitHelper.visible(driver, logOut, Duration.ofSeconds(15));
+  }
+}

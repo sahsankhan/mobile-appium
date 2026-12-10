@@ -1,0 +1,54 @@
+---
+description: When and how to use appium-mcp vs Maven for this mobile framework
+alwaysApply: true
+---
+
+## Two modes (do not mix at runtime)
+
+| Mode | Tool | Purpose |
+|------|------|---------|
+| **Authoring / exploration** | **appium-mcp** in Cursor | Live UI, locators, draft Gherkin + POM |
+| **Execution / CI** | **Maven + Cucumber** | Deterministic regression, reports, no AI |
+
+**Never** depend on MCP during `mvn test` or CI. MCP is not in the pipeline.
+
+## When to use appium-mcp
+
+- New screen or flow (e.g. register, forgot password, post-login home)
+- UI changed and locators broke — re-explore and update `pages/*/locators`
+- Bulk test authoring (proposal: AI-assisted 500–600 cases) — generate code, human reviews
+- Prefer `generate_locators` / `appium_find_element`; promote output into Java per **locator-strategy.mdc**
+
+## When to use Maven (not MCP)
+
+- Verify tests pass: `mvn test -Pandroid-smoke` or `.\scripts\run-android-smoke.ps1`
+- Every release / regression / smoke gate
+- Proof after MCP-generated changes — always run Maven on device with Appium on port **4723**
+
+## MCP setup (this repo)
+
+- Config: `.cursor/mcp.json` → local `node_modules/appium-mcp/dist/index.js` (not `npx` on every start)
+- Capabilities: `config/capabilities.json` (Bynfor: `com.bynfor.dev`, APK path)
+- Env: `ANDROID_HOME`, phone on `adb devices` → `device`
+- Node **22.23.4+** required for appium-mcp
+
+## Workflow after MCP exploration
+
+1. Locator interface → `pages/common/locators`
+2. Android / iOS implementations → `pages/android/locators`, `pages/ios/locators`
+3. Page class → `pages/common/*Page.java`
+4. Steps → `stepdefinitions/` calling `PageFactory` only
+5. Feature → `src/test/resources/features/` with `@android` / `@ios` / `@smoke` / `@regression`
+6. Run `mvn test` with the right profile
+
+Generated code must match `docs/FRAMEWORK_CONVENTIONS.md`.
+
+## Feature files are not auto-created by MCP
+
+The MCP server has **no tool** that writes `.feature` files into git. **Cursor Agent** must save them — see **mcp-persist-cucumber.mdc**. If the user asks “can MCP create features?”, answer: MCP explores; Agent writes files under `src/test/resources/features/`.
+
+## What MCP does not replace
+
+- Cucumber HTML reports (`target/cucumber-reports/cucumber.html`)
+- Failure screenshots from hooks (`target/screenshots/`)
+- Stable CI (Jenkins / GitHub Actions later) — Maven only

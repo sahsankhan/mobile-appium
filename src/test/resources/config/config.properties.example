@@ -1,0 +1,38 @@
+# Duplicate as config.properties (same folder) for local overrides.
+
+appium.host=127.0.0.1
+appium.port=4723
+appium.path=/
+
+android.app.path=apps/your-app.apk
+android.app.package=com.example.app
+
+ios.app.path=apps/your-app.ipa
+ios.bundle.id=com.example.app
+
+auto.grant.permissions=true
+no.reset=false
+element.timeout.seconds=60
+
+# Optional — for @credentials / @signed-in (do not commit real secrets)
+# test.user.username=
+# test.user.email=
+# test.user.password=
+# post.login.anchor.resource.id=com.bynfor.dev:id/edt_product_search
+
+# Register-and-login (@register-login): unique auto.*@domain per run
+# Bynfor dev blocks yopmail; Temp Mail / 1secmail-style domains are OK in QA.
+test.register.email.domain=1secmail.com
+test.register.username.prefix=auto
+test.register.email.maxAttempts=5
+test.register.password=Jk8!mNx2
+# Optional manual CAPTCHA override (normally OCR reads captchaView on device)
+# test.register.captcha=
+test.register.captcha.maxAttempts=8
+test.register.captcha.minLength=6
+test.register.captcha.maxLength=8
+# Windows default after: winget install UB-Mannheim.TesseractOCR
+# tesseract.executable=C:\\Program Files\\Tesseract-OCR\\tesseract.exe
+
+# steps (debug) | failure (CI) | off | all
+test.screenshot.mode=failure

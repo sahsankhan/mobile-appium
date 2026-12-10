@@ -1,0 +1,9 @@
+@regression @android @ios
+Feature: Bynfor sign in (requires valid test credentials)
+
+  Scenario: User signs in with valid credentials
+    Given the mobile application is launched
+    And the Bynfor login screen is displayed
+    When I enter username "YOUR_USER" and password "YOUR_PASSWORD"
+    And I tap sign in
+    # Add Then steps for home/dashboard after you explore post-login screens with appium-mcp

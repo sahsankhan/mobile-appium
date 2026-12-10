@@ -1,0 +1,48 @@
+---
+description: How to run and verify mobile tests locally (Android / iOS)
+alwaysApply: true
+---
+
+## Prerequisites before `mvn test`
+
+1. **JDK 17**, **Maven** on PATH (or bundled `mvn.cmd` via `scripts/run-android-smoke.ps1`)
+2. **ANDROID_HOME** → `%LOCALAPPDATA%\Android\Sdk` (build-tools + platform-tools)
+3. Phone: **USB debugging**, `adb devices` shows `device`
+4. **Appium 2.19** listening on **4723** — `.\scripts\start-appium.ps1` (terminal 1, leave open)
+5. App config: `src/test/resources/config/config.properties` + APK under `apps/`
+
+## Run commands
+
+```powershell
+cd mobile-appium
+.\scripts\start-appium.ps1          # terminal 1
+.\scripts\run-android-smoke.ps1   # terminal 2
+```
+
+Equivalent: `mvn test -Pandroid-smoke` with `-Dplatform=android`.
+
+## Maven profiles
+
+| Profile | Use |
+|---------|-----|
+| `-Pandroid-smoke` | `@smoke` and `@android` |
+| `-Pios-smoke` | `@smoke` and `@ios` (macOS + Xcode) |
+| `-Pandroid` / `-Pios` | Set platform only |
+| `-Pregression` | `@regression` tag filter |
+
+Custom tags: `-Dcucumber.filter.tags="@android and @regression"`
+
+## Reports
+
+- Cucumber HTML: `target/cucumber-reports/cucumber.html`
+- Screenshots: `target/screenshots/` + embedded in `target/cucumber-reports/cucumber.html`
+  - `test.screenshot.mode=steps` in `config.properties` — after each step while debugging
+  - `failure` (default in example) — only when a scenario fails
+
+## Compile-only (no device)
+
+`mvn test-compile`
+
+## iOS
+
+Same framework; run on Mac with Xcode, iOS build in config, `-Pios-smoke`.

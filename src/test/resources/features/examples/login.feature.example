@@ -1,0 +1,6 @@
+@regression @android @ios
+Feature: Login (example — copy to features/ and set credentials)
+
+  Scenario: User can sign in
+    Given the mobile application is launched
+    And I sign in as "user@example.com" with password "secret"

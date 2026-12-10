@@ -1,39 +1,85 @@
-# Appium Android
+# Mobile Appium — Cucumber BDD + POM
 
-One journey on the Noah Cares APK (`com.noahcares`): the client schedules a ride, then the driver accepts it.
+Native **Android** and **iOS** automation aligned with the Mobile Automation Proposal: **Appium**, **Cucumber**, **Page Object Model**, **Cucumber HTML** reports, and **appium-mcp** for AI-assisted authoring in Cursor.
+
+**Stack:** Java 17 · Maven · Appium Java Client · Cucumber-JVM · JUnit Platform (no WebdriverIO).
+
+## Project structure
+
+```
+src/test/resources/features/              # Gherkin
+src/test/java/.../stepdefinitions/        # Cucumber steps
+src/test/java/.../pages/common/           # Page objects (actions)
+src/test/java/.../pages/android/locators/ # Android locators only
+src/test/java/.../pages/ios/locators/      # iOS locators only
+src/test/java/.../hooks/                  # Driver lifecycle
+src/test/java/.../config/                 # DriverManager, TestConfig
+src/test/java/.../runners/RunCucumberTest.java
+src/test/resources/config/config.properties
+config/capabilities.json                  # appium-mcp device capabilities
+docs/FRAMEWORK_CONVENTIONS.md             # AI + human authoring rules
+```
 
 ## Prerequisites
 
-- Node.js 20+
-- npm
-- Android SDK with `adb` on `PATH`
-- An emulator or a phone with USB debugging, already booted
-- The Noah Cares release APK
+- JDK 17+
+- Maven 3.9+
+- Appium 2/3 server (or device cloud URL in `config.properties`)
+- Android SDK (`adb`) and/or Xcode (iOS on macOS)
+- **Node 22+** only for **appium-mcp** in Cursor (not for running tests)
 
-## Setup
+Install Appium drivers (if using a local server):
 
 ```powershell
-git clone https://github.com/sahsankhan/mobile-appium.git
-cd mobile-appium
-npm install
 npx appium driver install uiautomator2
-copy .env.example .env
+npx appium driver install xcuitest
 ```
 
-Put the APK at `mobile-app/noah-cares.apk`. Fill `CLIENT_EMAIL`, `CLIENT_PASSWORD`, `DRIVER_EMAIL`, and `DRIVER_PASSWORD` in `.env`. `.env` is not committed. Pickup and drop-off come from `PICKUP_QUERY` and `DROPOFF_QUERY`. Those two places must be different, and the app must be able to find them.
+## Configuration
 
-Start Appium and leave that window open:
+1. Edit `src/test/resources/config/config.properties` (see `config.properties.example`).
+2. Place builds under `apps/`.
+3. Start Appium: `npx appium`
+
+## Run tests
 
 ```powershell
-npx appium
+# Android smoke (@smoke and @android)
+mvn test -Pandroid-smoke
+
+# iOS smoke
+mvn test -Pios-smoke
+
+# Custom tags + platform
+mvn test -Pandroid -Dcucumber.filter.tags="@regression and @android"
 ```
 
-## Run
+**Reports:** `target/cucumber-reports/cucumber.html`  
+**Failure screenshots:** Cucumber report attachment + `target/screenshots/`
 
-In a second terminal:
+## Tags
 
-```powershell
-npm test
-```
+| Tag | Purpose |
+|-----|---------|
+| `@android` / `@ios` | Platform filter |
+| `@smoke` | Quick checks |
+| `@regression` | Full suite |
 
-`npm test` writes `reports/index.html`. A failure screenshot is `reports/screenshots/failure.png`.
+Set platform with Maven profile `-Pandroid` or `-Pios` (`-Dplatform=...`).
+
+## appium-mcp (Cursor)
+
+Used to explore the app and generate locators, page objects, and steps. **Regression runs in CI use Maven only** (no AI at runtime).
+
+1. Copy `.cursor/mcp.json.example` → merge into Cursor **Settings → MCP**.
+2. Set `ANDROID_HOME` and absolute path to `config/capabilities.json`.
+3. Update `config/capabilities.json` with your `.apk` / `.ipa` paths (absolute paths work best on Windows).
+4. Follow `docs/FRAMEWORK_CONVENTIONS.md` when promoting MCP output into this repo.
+
+## Adding tests
+
+1. Add a `.feature` under `features/`.
+2. Implement steps in `stepdefinitions/` calling `PageFactory`.
+3. Add `common/locators` interface + `android` / `ios` implementations + `common` page class.
+
+See `features/examples/login.feature.example` for a login flow template.

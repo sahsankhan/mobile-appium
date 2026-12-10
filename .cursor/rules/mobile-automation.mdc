@@ -1,0 +1,52 @@
+---
+description: Cucumber BDD + POM conventions for this Appium framework
+alwaysApply: true
+---
+
+This repo: **Java 17 + Maven + Appium Java Client + Cucumber-JVM** (not WebdriverIO).
+
+## Related Cursor rules (always follow together)
+
+- **locator-strategy.mdc** — accessibility id first, flaky patterns, MCP locator import
+- **appium-mcp-authoring.mdc** — MCP for writing tests, Maven for running them
+- **test-execution.mdc** — adb, Appium, profiles, scripts, reports
+
+## Structure
+
+```
+src/test/resources/features/              Gherkin
+src/test/java/.../stepdefinitions/        @Given/@When/@Then → PageFactory only
+src/test/java/.../pages/common/           Page objects (actions)
+src/test/java/.../pages/android/locators/
+src/test/java/.../pages/ios/locators/
+src/test/java/.../hooks/                  Driver lifecycle
+src/test/java/.../config/               TestConfig, DriverManager
+src/test/java/.../runners/RunCucumberTest.java
+config/capabilities.json                appium-mcp
+```
+
+## Tags
+
+`@android`, `@ios`, `@smoke`, `@regression` — filter with Maven profiles / `cucumber.filter.tags`.
+
+Platform: `-Dplatform=android|ios` or `-Pandroid` / `-Pios`.
+
+## POM rules
+
+1. Locator **interfaces** in `pages/common/locators`
+2. **Android** / **iOS** locator classes only in their packages; use `AndroidLocatorSupport.accessibilityOrResourceId` on Android
+3. **No** raw `driver.findElement` in step definitions
+4. Mark tier 5 / fragile locators with `// FLAKY:` — see `docs/LOCATOR_STRATEGY.md`
+
+## Bynfor app (current)
+
+- Package: `com.bynfor.dev`
+- Login Android locators: resource IDs (tier 2) — `AndroidLoginLocators.java`
+- Smoke anchor: `smoke.anchor.resource.id=com.bynfor.dev:id/edt_Email`
+
+## Docs
+
+- `docs/FRAMEWORK_CONVENTIONS.md` — full layout
+- `docs/LOCATOR_STRATEGY.md` — tier table and audit
+- `docs/APPIUM_MCP.md` — MCP install
+- `docs/ANDROID_SETUP.md` — SDK / adb

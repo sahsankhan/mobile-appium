@@ -1,0 +1,20 @@
+package com.mobile.automation.pages.common.locators;
+
+import org.openqa.selenium.By;
+
+public interface DrawerLocators {
+
+  By drawerUserName();
+
+  By settingsEntry();
+
+  By drawerCategoryList();
+
+  By logOutRow();
+
+  /** Drawer category row title (e.g. Seller Area). */
+  By drawerCategoryTitle(String title);
+
+  /** Expanded child under a category (e.g. Store Information). */
+  By drawerExpandedItem(String label);
+}

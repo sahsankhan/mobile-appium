@@ -1,13 +1,13 @@
 {
-  "name": "appium-android",
+  "name": "mobile-appium",
   "version": "1.0.0",
   "private": true,
-  "description": "Appium Android journey for the Noah Cares APK: client schedules a ride, driver accepts it.",
+  "description": "MCP tooling only (Cucumber tests run via Maven)",
   "type": "module",
   "scripts": {
-    "test": "node scripts/run-tests.mjs"
+    "appium-mcp": "appium-mcp"
   },
-  "devDependencies": {
-    "webdriverio": "^9.19.0"
+  "dependencies": {
+    "appium-mcp": "2.1.5"
   }
 }

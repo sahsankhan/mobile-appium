@@ -1,0 +1,31 @@
+---
+description: After appium-mcp exploration, always write Cucumber + POM files to the repo
+alwaysApply: true
+---
+
+When **appium-mcp** (or any Appium MCP tool) is used to explore the app or generate locators:
+
+## MCP does NOT save files by itself
+
+appium-mcp drives the device and returns locators/screenshots/workflows. **This Agent must write files** into the project.
+
+## Required outputs (same session unless user opts out)
+
+After exploration of a flow, **create or update** all of:
+
+1. `src/test/resources/features/<area>/<name>.feature` — Gherkin with `@android` / `@ios` / `@smoke` or `@regression`
+2. `src/test/java/.../stepdefinitions/*StepDefinitions.java` — steps call `PageFactory` only
+3. `pages/common/locators/*Locators.java` interface
+4. `pages/android/locators/*Locators.java` — tier 1–2 locators per **locator-strategy.mdc**
+5. `pages/ios/locators/*Locators.java` — accessibility id when unknown, mark `// FLAKY:` if tier 5
+6. `pages/common/*Page.java` + `PageFactory` method if new page
+
+Do **not** stop at MCP chat output only. Do **not** rely on `appium_generate_tests` alone (it targets generic test code, not this Cucumber layout).
+
+## `appium_generate_tests`
+
+Use only as a **step list** to drive MCP actions. Convert results into **this repo’s** Cucumber + Java POM structure.
+
+## Tell the user
+
+List created file paths after writing so they can open `src/test/resources/features/`.

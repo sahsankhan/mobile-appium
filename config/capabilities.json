@@ -1,0 +1,19 @@
+{
+  "android": {
+    "platformName": "Android",
+    "appium:automationName": "UiAutomator2",
+    "appium:app": "C:\\Users\\DC\\Downloads\\mobile-appium\\apps\\app-dev (2).apk",
+    "appium:appPackage": "com.bynfor.dev",
+    "appium:appActivity": "com.justcodenow.bynfor.splash.SplashActivity",
+    "appium:autoGrantPermissions": true,
+    "appium:noReset": false
+  },
+  "ios": {
+    "platformName": "iOS",
+    "appium:automationName": "XCUITest",
+    "appium:app": "apps/your-app.ipa",
+    "appium:bundleId": "com.example.app",
+    "appium:autoAcceptAlerts": true,
+    "appium:noReset": false
+  }
+}

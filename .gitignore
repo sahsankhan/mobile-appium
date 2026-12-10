@@ -1,5 +1,13 @@
 node_modules/
+src/test/resources/config/config.properties
+.android-sdk/
+target/
+config/last-registered-account.properties
 reports/
-package-lock.json
 .env
+package-lock.json
 *.apk
+*.ipa
+.idea/
+*.iml
+.DS_Store
