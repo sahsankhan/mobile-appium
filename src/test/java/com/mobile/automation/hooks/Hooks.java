@@ -1,6 +1,7 @@
 package com.mobile.automation.hooks;
 
 import com.mobile.automation.config.DriverManager;
+import com.mobile.automation.utils.BuyerOtpSupport;
 import com.mobile.automation.utils.ScenarioContext;
 import com.mobile.automation.utils.ScreenshotHelper;
 import io.appium.java_client.AppiumDriver;
@@ -58,6 +59,7 @@ public class Hooks {
       LOG.warn("Could not capture screenshot: {}", e.getMessage());
     } finally {
       STEP_SEQUENCE.remove();
+      BuyerOtpSupport.clearScenarioState();
       ScenarioContext.clear();
       DriverManager.stopDriver();
     }

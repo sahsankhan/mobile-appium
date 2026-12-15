@@ -1,7 +1,6 @@
 package com.mobile.automation.stepdefinitions;
 
 import com.mobile.automation.pages.PageFactory;
-import io.cucumber.java.PendingException;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -76,9 +75,13 @@ public class QaAccountOnboardingStepDefinitions {
     PageFactory.homePage().openFirstFeaturedProductFromHome();
   }
 
-  @Then("this Android Execution case is not yet automated")
-  public void thisAndroidExecutionCaseIsNotYetAutomated() {
-    throw new PendingException(
-        "Requires payment sandbox or second APK — see docs/QA_ANDROID_EXECUTION_AUTOMATION.md");
+  @When("I open wallet from the drawer")
+  public void iOpenWalletFromTheDrawer() {
+    PageFactory.drawerPage().openWalletFromDrawer();
+  }
+
+  @Then("wallet or payment methods should be visible")
+  public void walletOrPaymentMethodsShouldBeVisible() {
+    PageFactory.walletPage().assertWalletEntryVisible();
   }
 }

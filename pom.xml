@@ -160,14 +160,42 @@
       <id>qa-account-onboarding</id>
       <properties>
         <platform>android</platform>
-        <cucumber.filter.tags>@android and @qa-suite-account-onboarding and not @wip</cucumber.filter.tags>
+        <cucumber.filter.tags>@android and @qa-suite-account-onboarding</cucumber.filter.tags>
       </properties>
     </profile>
     <profile>
       <id>qa-mobile-native</id>
       <properties>
         <platform>android</platform>
-        <cucumber.filter.tags>@android and @qa-suite-mobile-native and not @wip</cucumber.filter.tags>
+        <cucumber.filter.tags>@android and @qa-suite-mobile-native</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
+      <id>qa-referrals-distributor</id>
+      <properties>
+        <platform>android</platform>
+        <cucumber.filter.tags>@android and @qa-suite-referrals-distributor</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
+      <id>qa-buyer-purchase</id>
+      <properties>
+        <platform>android</platform>
+        <cucumber.filter.tags>@android and @qa-suite-buyer-purchase</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
+      <id>qa-offers</id>
+      <properties>
+        <platform>android</platform>
+        <cucumber.filter.tags>@android and @qa-suite-offers</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
+      <id>qa-ahsna-commerce</id>
+      <properties>
+        <platform>android</platform>
+        <cucumber.filter.tags>@android and @qa-suite-ahsna-commerce</cucumber.filter.tags>
       </properties>
     </profile>
   </profiles>

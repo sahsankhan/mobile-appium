@@ -3,6 +3,7 @@ package com.mobile.automation.utils;
 import com.mobile.automation.config.TestConfig;
 import io.appium.java_client.AppiumDriver;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -49,13 +50,18 @@ public final class WaitHelper {
 
   public static WebElement enabledAndClickable(AppiumDriver driver, By locator, Duration timeout) {
     return new WebDriverWait(driver, timeout)
+        .ignoring(StaleElementReferenceException.class)
         .until(
             d -> {
-              WebElement element = d.findElement(locator);
-              if (!element.isDisplayed() || !element.isEnabled()) {
+              try {
+                WebElement element = d.findElement(locator);
+                if (!element.isDisplayed() || !element.isEnabled()) {
+                  return null;
+                }
+                return element;
+              } catch (StaleElementReferenceException stale) {
                 return null;
               }
-              return element;
             });
   }
 

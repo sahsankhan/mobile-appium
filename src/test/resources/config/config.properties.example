@@ -6,6 +6,8 @@ appium.path=/
 
 android.app.path=apps/your-app.apk
 android.app.package=com.example.app
+# Wireless/USB serial from `adb devices` (recommended when multiple devices or Wi‑Fi debugging)
+# android.udid=192.168.100.93:32931
 
 ios.app.path=apps/your-app.ipa
 ios.bundle.id=com.example.app
@@ -23,6 +25,9 @@ element.timeout.seconds=60
 # Register-and-login (@register-login): unique auto.*@domain per run
 # Bynfor dev blocks yopmail; Temp Mail / 1secmail-style domains are OK in QA.
 test.register.email.domain=1secmail.com
+# Poll 1secmail API for email OTP after Send verification code (falls back to test.buyer.otp)
+test.register.email.verify.inbox=true
+test.register.email.inbox.wait.seconds=120
 test.register.username.prefix=auto
 test.register.email.maxAttempts=5
 test.register.password=Jk8!mNx2
@@ -36,3 +41,27 @@ test.register.captcha.maxLength=8
 
 # steps (debug) | failure (CI) | off | all
 test.screenshot.mode=failure
+
+# Buyer Purchase E2E (Stripe test mode — https://docs.stripe.com/testing)
+test.stripe.card.number=4242424242424242
+test.stripe.card.expiry=1234
+test.stripe.card.cvc=123
+test.stripe.card.postal=10001
+# Unique US phone per test user (prefix 8 digits + 2 from username hash); reuse via config/buyer-phones.properties
+test.buyer.phone.auto.unique=true
+test.buyer.phone.prefix=70270247
+# Optional fixed phone: test.buyer.phone.auto.unique=false and test.buyer.phone=XXXXXXXXXX
+test.buyer.otp=6969
+test.buyer.otp.sms.wait.seconds=25
+
+# Offers E2E — below reserve / minimum threshold (no Stripe checkout expected)
+test.offer.below.threshold.amount=1
+test.offer.quantity=1
+test.offer.best.listing.index=0
+test.offer.catalog.scan.max=6
+
+test.sealed.bid.amount=155
+# Rotate last 2 digits when "phone on another account" (up to N tries per scenario)
+test.buyer.phone.max.attempts=12
+# After completing Update Info once on device, set no.reset=true to skip phone gate on reruns
+# no.reset=true

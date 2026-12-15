@@ -12,6 +12,14 @@
         "ANDROID_HOME": "C:\\Users\\DC\\AppData\\Local\\Android\\Sdk",
         "CAPABILITIES_CONFIG": "C:\\Users\\DC\\Downloads\\mobile-appium\\config\\capabilities.json"
       }
+    },
+    "google-drive": {
+      "type": "http",
+      "url": "https://api.cursor.com/rest-mcp/google-drive/mcp"
+    },
+    "google-sheets": {
+      "type": "http",
+      "url": "https://api.cursor.com/rest-mcp/google-sheets/mcp"
     }
   }
 }

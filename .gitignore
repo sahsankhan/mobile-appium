@@ -3,6 +3,7 @@ src/test/resources/config/config.properties
 .android-sdk/
 target/
 config/last-registered-account.properties
+config/buyer-phones.properties
 reports/
 .env
 package-lock.json
@@ -11,3 +12,7 @@ package-lock.json
 .idea/
 *.iml
 .DS_Store
+agent-tools/
+scripts/__pycache__/
+*.class
+docs/Bynfor_Mobile_Detailed_QA_Temp_export.xlsx

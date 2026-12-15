@@ -50,4 +50,40 @@ public class IosHomeLocators implements HomeLocators {
   public By firstFeaturedProductCard() {
     return AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeCell'");
   }
+
+  @Override
+  public By sealedBidEntry() {
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'SEALED BID'");
+  }
+
+  @Override
+  public By instantBuyListingsEntry() {
+    // FLAKY: iOS label unknown until device exploration
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'INSTANT BUY'");
+  }
+
+  @Override
+  public By instantBuyPricedProductLabel() {
+    return AppiumBy.iOSNsPredicateString("label CONTAINS '$'");
+  }
+
+  @Override
+  public By firstInstantBuyProductTile() {
+    return AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeCell'");
+  }
+
+  @Override
+  public By toolbarShoppingCartButton() {
+    return AppiumBy.iOSNsPredicateString("label == 'Add to Cart'");
+  }
+
+  @Override
+  public By bestOfferHomeSection() {
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'Best Offer'");
+  }
+
+  @Override
+  public By bestOfferProductAtIndex(int zeroBasedIndex) {
+    return AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeCell'");
+  }
 }

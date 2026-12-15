@@ -136,7 +136,7 @@ public class RegisterPage extends BasePage {
 
   public boolean isCaptchaRequired() {
     scrollToFormSection(CAPTCHA_INPUT_ID, locators.captchaInputField());
-    return WaitHelper.isVisibleWithin(driver, locators.captchaInputField(), Duration.ofSeconds(5));
+    return WaitHelper.isVisibleWithin(driver, locators.captchaInputField(), Duration.ofSeconds(12));
   }
 
   /** OCR from {@code captchaView} element screenshot (case-sensitive code on screen). */
@@ -172,22 +172,24 @@ public class RegisterPage extends BasePage {
     int maxAttempts = TestConfig.getInt("test.register.captcha.maxAttempts", 8);
 
     for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-      if (!isCaptchaRequired()) {
-        acceptTermsAndConditions();
-        tapRegisterWhenEnabled();
-        return isEmailAlreadyRegisteredError();
-      }
       if (attempt > 1) {
         refreshCaptchaImage();
       }
-      String code = manual;
-      if (code.isBlank()) {
-        code = readCaptchaCodeFromScreen();
-        if (code.length() < minLen || code.length() > maxLen) {
+      if (isCaptchaRequired()) {
+        String code = manual;
+        if (code.isBlank()) {
+          code = readCaptchaCodeFromScreen();
+          if (code.length() < minLen || code.length() > maxLen) {
+            continue;
+          }
+        }
+        enterCaptchaIfPresent(code);
+        if (!captchaFieldLooksFilled()) {
+          LOG.warn("CAPTCHA field empty after type (attempt {}) — retrying OCR", attempt);
+          manual = "";
           continue;
         }
       }
-      enterCaptchaIfPresent(code);
       acceptTermsAndConditions();
       if (isRegisterSubmitEnabled()) {
         tapRegisterWhenEnabled();
@@ -227,9 +229,30 @@ public class RegisterPage extends BasePage {
   }
 
   private void tapRegisterWhenEnabled() {
-    WaitHelper.enabledAndClickable(driver, locators.registerSubmitButton(), Duration.ofSeconds(90))
-        .click();
+    for (int tapAttempt = 0; tapAttempt < 3; tapAttempt++) {
+      try {
+        WaitHelper.enabledAndClickable(driver, locators.registerSubmitButton(), Duration.ofSeconds(45))
+            .click();
+        acceptSystemDialogsIfShown();
+        return;
+      } catch (org.openqa.selenium.StaleElementReferenceException stale) {
+        LOG.debug("Register button stale on tap — retry {}", tapAttempt + 1);
+      }
+    }
+    WaitHelper.clickable(driver, locators.registerSubmitButton()).click();
     acceptSystemDialogsIfShown();
+  }
+
+  private boolean captchaFieldLooksFilled() {
+    if (!WaitHelper.isVisibleWithin(driver, locators.captchaInputField(), Duration.ofSeconds(2))) {
+      return true;
+    }
+    try {
+      String text = driver.findElement(locators.captchaInputField()).getText();
+      return text != null && text.trim().length() >= 4;
+    } catch (Exception e) {
+      return false;
+    }
   }
 
   private boolean isRegisterSubmitEnabled() {

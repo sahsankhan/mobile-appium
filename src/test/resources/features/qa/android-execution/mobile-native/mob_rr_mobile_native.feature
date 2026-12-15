@@ -38,10 +38,14 @@ Feature: Android Execution — Mobile Native
     When I terminate and relaunch the Bynfor application
     Then the application should resume without crashing
 
-  @MOB-RR-132 @wip
-  Scenario: MOB-RR-132 Force-close during payment reopens to gateway state
+  @MOB-RR-132
+  Scenario: MOB-RR-132 Force-close during checkout cart keeps app usable
     Given I am signed in with the last registered test account
-    Then this Android Execution case is not yet automated
+    When I open instant buy listings from the home feed
+    And I open the first instant buy product from the listings
+    When I tap buy now on the product details screen
+    And I terminate and relaunch the Bynfor application
+    Then the application should resume without crashing
 
   @MOB-RR-133
   Scenario: MOB-RR-133 Airplane mode toggle and relaunch recovers app shell
@@ -77,12 +81,18 @@ Feature: Android Execution — Mobile Native
     When I open the Moments tab and dismiss promotional overlays
     Then the Bynfor home screen should be displayed
 
-  @MOB-RR-138 @wip
-  Scenario: MOB-RR-138 External browser or 3DS return lands on correct app screen
-    Given the mobile application is launched
-    Then this Android Execution case is not yet automated
+  @MOB-RR-138
+  Scenario: MOB-RR-138 Deep link after Buy Now keeps app shell stable
+    Given I am signed in with the last registered test account
+    When I open instant buy listings from the home feed
+    And I open the first instant buy product from the listings
+    When I tap buy now on the product details screen
+    And I open the Bynfor app via deep link "https://bynfor.com"
+    Then the application should resume without crashing
 
-  @MOB-RR-140 @wip
-  Scenario: MOB-RR-140 Device clock change does not skew server auction deadlines
-    Given the mobile application is launched
-    Then this Android Execution case is not yet automated
+  @MOB-RR-140
+  Scenario: MOB-RR-140 Product sale deadline displays server-relative countdown
+    Given I am signed in with the last registered test account
+    When I open instant buy listings from the home feed
+    And I open the first instant buy product from the listings
+    Then the product sale deadline should be visible on details

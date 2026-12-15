@@ -57,6 +57,10 @@ public final class DriverManager {
     if (!activity.isBlank()) {
       options.setAppActivity(activity);
     }
+    String udid = TestConfig.get("android.udid");
+    if (!udid.isBlank()) {
+      options.setUdid(udid);
+    }
     options.setAutoGrantPermissions(TestConfig.getBoolean("auto.grant.permissions", true));
     options.setNoReset(TestConfig.getBoolean("no.reset", false));
     options.setFullReset(TestConfig.getBoolean("full.reset", false));
