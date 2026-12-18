@@ -6,7 +6,9 @@ appium.path=/
 
 android.app.path=apps/your-app.apk
 android.app.package=com.example.app
-# Wireless/USB serial from `adb devices` (recommended when multiple devices or Wi‑Fi debugging)
+# Device serial from `adb devices`. Jenkins emulator job passes -Dandroid.udid=emulator-5554
+# android.udid=emulator-5554
+# Wireless/USB serial (local phone):
 # android.udid=192.168.100.93:32931
 
 ios.app.path=apps/your-app.ipa
