@@ -30,25 +30,33 @@ docs/FRAMEWORK_CONVENTIONS.md             # AI + human authoring rules
 
 Install Appium drivers (if using a local server):
 
-```powershell
+```bash
 npx appium driver install uiautomator2
 npx appium driver install xcuitest
 ```
 
+Platform setup:
+
+- Android (Windows + phone): `docs/ANDROID_SETUP.md`
+- iOS (macOS + Simulator): `docs/IOS_SETUP.md`
+
 ## Configuration
 
-1. Edit `src/test/resources/config/config.properties` (see `config.properties.example`).
-2. Place builds under `apps/`.
-3. Start Appium: `npx appium`
+1. Copy `src/test/resources/config/config.properties.example` to `src/test/resources/config/config.properties` and edit local paths.
+2. Place builds under `apps/` (Android `.apk`, iOS Simulator `.app`).
+3. Start Appium on port **4723**: `appium --port 4723`
 
 ## Run tests
 
-```powershell
+```bash
 # Android smoke (@smoke and @android)
 mvn test -Pandroid-smoke
 
-# iOS smoke
+# iOS smoke (@smoke and @ios) — Mac, Simulator booted, Appium on 4723
 mvn test -Pios-smoke
+
+# All runnable iOS cases (skips @wip)
+mvn test -Dplatform=ios -Dcucumber.filter.tags='@ios and not @wip'
 
 # Custom tags + platform
 mvn test -Pandroid -Dcucumber.filter.tags="@regression and @android"
