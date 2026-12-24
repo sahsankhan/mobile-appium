@@ -5,92 +5,95 @@ import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.By;
 
 /**
- * iOS register — placeholder until accessibility IDs exist.
- *
- * <p>FLAKY (tier 5): label predicates.
+ * iOS register — captured from Bynfor DEV.app (Create An Account screen).
  */
 public class IosRegisterLocators implements RegisterLocators {
 
   @Override
   public By screenTitle() {
-    return flakyLabelContains("Create Account");
+    return AppiumBy.accessibilityId("Create An Account");
   }
 
   @Override
   public By closeButton() {
-    return flakyLabelContains("Close");
+    // Nav close is visible but enabled=false in XCUITest, so do not require clickable.
+    return AppiumBy.iOSNsPredicateString("name == 'cancel icon' AND visible == 1");
   }
 
   @Override
   public By individualAccountTab() {
-    return flakyLabelContains("Individual account");
+    return AppiumBy.accessibilityId("Individual Account");
   }
 
   @Override
   public By businessAccountTab() {
-    return flakyLabelContains("Business entity account");
+    return AppiumBy.accessibilityId("Business Official Account");
   }
 
   @Override
   public By preferredUsernameField() {
-    return flakyLabelContains("Username");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Username (no spaces)'");
   }
 
   @Override
   public By emailField() {
-    return flakyLabelContains("Email");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Email'");
   }
 
   @Override
   public By passwordField() {
-    return flakyLabelContains("Password");
+    // Show-password (eyeclose) turns SecureTextField into TextField; keep both types.
+    return AppiumBy.iOSNsPredicateString(
+        "(type == 'XCUIElementTypeSecureTextField' OR type == 'XCUIElementTypeTextField')"
+            + " AND placeholderValue == 'Password'");
   }
 
   @Override
   public By confirmPasswordField() {
-    return flakyLabelContains("Confirm Password");
+    // Confirm has empty placeholder (unique vs username/email/captcha/password).
+    return AppiumBy.iOSNsPredicateString(
+        "(type == 'XCUIElementTypeSecureTextField' OR type == 'XCUIElementTypeTextField')"
+            + " AND placeholderValue == ''");
   }
 
   @Override
   public By registerSubmitButton() {
-    return flakyLabelContains("Register");
+    return AppiumBy.accessibilityId("REGISTER");
   }
 
   @Override
   public By termsAndConditionsCheckbox() {
-    return flakyLabelContains("I Agree with Term and Conditions");
+    // Label opens Term and Conditions (Accept stays disabled until "down arrow").
+    return AppiumBy.accessibilityId("I Agree with Term and Conditions.");
   }
 
   @Override
   public By captchaInputField() {
-    return flakyLabelContains("Enter the above text");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Enter the above text'");
   }
 
   @Override
   public By captchaImageView() {
-    // FLAKY: tier 5 — replace when iOS exposes captcha accessibility id.
-    return flakyLabelContains("captcha");
+    return AppiumBy.accessibilityId("CAPTCHA image");
   }
 
   @Override
   public By captchaRefreshButton() {
-    return flakyLabelContains("Refresh captcha");
+    return AppiumBy.accessibilityId("Refresh CAPTCHA");
   }
 
   @Override
   public By snackbarMessage() {
-    // FLAKY: tier 5
-    return flakyLabelContains("already");
+    // FLAKY: no dedicated snackbar id on iOS; message text varies.
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeStaticText' AND (label CONTAINS[c] 'already' OR label CONTAINS[c] 'invalid')");
   }
 
   @Override
   public By emailFieldInlineError() {
-    return flakyLabelContains("already");
-  }
-
-  private static By flakyLabelContains(String text) {
-    String escaped = text.replace("'", "\\'");
-    return AppiumBy.iOSNsPredicateString(
-        "label CONTAINS[c] '" + escaped + "' OR name CONTAINS[c] '" + escaped + "'");
+    return snackbarMessage();
   }
 }

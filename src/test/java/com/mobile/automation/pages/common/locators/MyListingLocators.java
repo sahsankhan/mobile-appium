@@ -10,4 +10,9 @@ public interface MyListingLocators {
   By listingTabs();
 
   By emptyListMessage();
+
+  /** iOS add-listing category picker (MOB-RR-005). */
+  By listAnItemTitle();
+
+  By backButton();
 }

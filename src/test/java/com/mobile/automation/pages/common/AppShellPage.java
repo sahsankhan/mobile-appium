@@ -29,14 +29,10 @@ public class AppShellPage extends BasePage {
 
   /** Driver is already attached in Hooks; wait through splash until login anchor is visible. */
   public void waitForLaunch() {
-    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
-    try {
-      driver.getPageSource();
-    } finally {
-      driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-    }
+    // Do not dump page source here — Moments walls make XCUITest hang until WDA times out.
     int splashWaitSec = TestConfig.getInt("smoke.wait.seconds", 90);
-    WaitHelper.visible(driver, locators.readyStateAnchor(), Duration.ofSeconds(splashWaitSec));
+    WaitHelper.present(driver, locators.readyStateAnchor(), Duration.ofSeconds(splashWaitSec));
+    dismissIosBlockingAlerts();
   }
 
   public void assertReadyState() {
@@ -45,6 +41,15 @@ public class AppShellPage extends BasePage {
       return;
     }
     waitVisible(locators.readyStateAnchor());
+  }
+
+  /** After {@code simctl privacy} the process is often on SpringBoard, not Bynfor. */
+  public void bringToForegroundAndWait() {
+    if (platform == Platform.IOS) {
+      String bundle = TestConfig.get("ios.bundle.id");
+      ((IOSDriver) driver).activateApp(bundle);
+    }
+    waitForLaunch();
   }
 
   /** MOB-RR-129: kill process and cold-start the app package (session stays open). */

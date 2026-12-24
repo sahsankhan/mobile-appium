@@ -1,8 +1,12 @@
 package com.mobile.automation.stepdefinitions;
 
+import com.mobile.automation.config.Platform;
+import com.mobile.automation.config.TestConfig;
 import com.mobile.automation.pages.PageFactory;
 import com.mobile.automation.utils.AndroidDeviceShell;
 import com.mobile.automation.utils.AndroidPermissionHelper;
+import com.mobile.automation.utils.IosDeviceShell;
+import com.mobile.automation.utils.IosPermissionHelper;
 import com.mobile.automation.utils.WaitHelper;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
@@ -13,7 +17,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.Assertions;
 import org.openqa.selenium.By;
 
-/** Android Execution — Mobile Native (MOB-RR-129+). */
+/** Mobile Native (MOB-RR-129+) — Android Execution / iOS Execution. */
 public class QaMobileNativeStepDefinitions {
 
   @When("I terminate and relaunch the Bynfor application")
@@ -57,6 +61,17 @@ public class QaMobileNativeStepDefinitions {
     AndroidPermissionHelper.denyCamera();
   }
 
+  @Given("camera permission is denied for the Bynfor app")
+  public void cameraPermissionIsDeniedForTheBynforApp() {
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      IosPermissionHelper.denyCamera();
+      PageFactory.appShellPage().bringToForegroundAndWait();
+      SignedInStepDefinitions.ensureSignedInWithSavedAccount();
+    } else {
+      AndroidPermissionHelper.denyCamera();
+    }
+  }
+
   @Given("Android camera permission is granted for the Bynfor app")
   public void androidCameraPermissionIsGrantedForTheBynforApp() {
     AndroidPermissionHelper.grantCamera();
@@ -69,13 +84,31 @@ public class QaMobileNativeStepDefinitions {
 
   @Then("an Android permission prompt or media picker should appear")
   public void anAndroidPermissionPromptOrMediaPickerShouldAppear() {
+    assertPermissionPromptOrMediaPicker();
+  }
+
+  @Then("a permission prompt or media picker should appear")
+  public void aPermissionPromptOrMediaPickerShouldAppear() {
+    assertPermissionPromptOrMediaPicker();
+  }
+
+  private static void assertPermissionPromptOrMediaPicker() {
     AppiumDriver driver = com.mobile.automation.config.DriverManager.getDriver();
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      By photos =
+          AppiumBy.iOSNsPredicateString(
+              "name CONTAINS[c] 'Photo' OR label CONTAINS[c] 'Allow' OR name CONTAINS[c] 'Camera' OR label CONTAINS[c] 'Choose'");
+      boolean ok =
+          WaitHelper.isPresentWithin(driver, photos, Duration.ofSeconds(8))
+              || PageFactory.storeInformationPage().isDisplayed();
+      Assertions.assertTrue(
+          ok, "Expected Photos/camera prompt or store form still showing after picture tap");
+      return;
+    }
     By anyPicker =
-        AppiumBy.androidUIAutomator(
-            "new UiSelector().textContains(\"permission\")");
+        AppiumBy.androidUIAutomator("new UiSelector().textContains(\"permission\")");
     By chooser =
-        AppiumBy.androidUIAutomator(
-            "new UiSelector().textContains(\"Choose\")");
+        AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Choose\")");
     boolean ok =
         WaitHelper.isVisibleWithin(driver, anyPicker, Duration.ofSeconds(5))
             || WaitHelper.isVisibleWithin(driver, chooser, Duration.ofSeconds(5))
@@ -91,6 +124,17 @@ public class QaMobileNativeStepDefinitions {
   @Given("Android microphone permission is denied for the Bynfor app")
   public void androidMicrophonePermissionIsDeniedForTheBynforApp() {
     AndroidPermissionHelper.denyMicrophone();
+  }
+
+  @Given("microphone permission is denied for the Bynfor app")
+  public void microphonePermissionIsDeniedForTheBynforApp() {
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      IosPermissionHelper.denyMicrophone();
+      PageFactory.appShellPage().bringToForegroundAndWait();
+      SignedInStepDefinitions.ensureSignedInWithSavedAccount();
+    } else {
+      AndroidPermissionHelper.denyMicrophone();
+    }
   }
 
   @When("I open the Live Chat tab and return to home")
@@ -116,14 +160,23 @@ public class QaMobileNativeStepDefinitions {
 
   @When("I toggle airplane mode briefly during a signed-in session")
   public void iToggleAirplaneModeBrieflyDuringASignedInSession() throws Exception {
-    AndroidDeviceShell.setAirplaneMode(true);
-    AndroidDeviceShell.setAirplaneMode(false);
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      IosDeviceShell.setAirplaneMode(true);
+      IosDeviceShell.setAirplaneMode(false);
+    } else {
+      AndroidDeviceShell.setAirplaneMode(true);
+      AndroidDeviceShell.setAirplaneMode(false);
+    }
     PageFactory.appShellPage().terminateAndRelaunch();
   }
 
   @When("I open the Bynfor app via deep link {string}")
   public void iOpenTheBynforAppViaDeepLink(String url) throws Exception {
-    AndroidDeviceShell.openDeepLink(url);
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      IosDeviceShell.openDeepLink(url);
+    } else {
+      AndroidDeviceShell.openDeepLink(url);
+    }
     PageFactory.appShellPage().waitForLaunch();
   }
 

@@ -8,26 +8,31 @@ public class IosAccountProfileLocators implements AccountProfileLocators {
 
   @Override
   public By usernameField() {
-    return AppiumBy.iOSNsPredicateString("name CONTAINS 'User_Name'");
+    // Live Account form: TextField placeholder Username holds the signed-in handle.
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Username'");
   }
 
   @Override
   public By screenTitle() {
-    return AppiumBy.iOSNsPredicateString("label == 'Account'");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeNavigationBar' AND name == 'Account'");
   }
 
   @Override
   public By phoneNumberField() {
-    return AppiumBy.iOSNsPredicateString("name CONTAINS 'Phone'");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Phone'");
   }
 
   @Override
   public By sendOtpButton() {
-    return AppiumBy.iOSNsPredicateString("label == 'Send OTP'");
+    return AppiumBy.iOSNsPredicateString(
+        "label == 'Send OTP' OR name == 'Send OTP' OR label == 'Receive Text Message'");
   }
 
   @Override
   public By memberSinceLabel() {
-    return AppiumBy.iOSNsPredicateString("name CONTAINS 'txt_Member'");
+    return AppiumBy.accessibilityId("Profile Avatar");
   }
 }

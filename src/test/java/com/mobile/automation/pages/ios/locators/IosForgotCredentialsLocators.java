@@ -4,67 +4,67 @@ import com.mobile.automation.pages.common.locators.ForgotCredentialsLocators;
 import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.By;
 
-/** iOS forgot flow — FLAKY until accessibility IDs exist. */
+/**
+ * iOS forgot username/password — captured from Bynfor DEV.app chooser + reset screens.
+ */
 public class IosForgotCredentialsLocators implements ForgotCredentialsLocators {
 
   @Override
   public By chooserDialogTitle() {
-    return flakyLabelContains("Forgot Username or Password");
+    return AppiumBy.iOSNsPredicateString(
+        "name == 'Forgot Username or Password?' AND visible == 1");
   }
 
   @Override
   public By forgotUsernameOption() {
-    return flakyLabelContains("Username");
+    // FLAKY: two identical radio buttons; first is Username.
+    return AppiumBy.iOSClassChain("**/XCUIElementTypeButton[`name == 'icon unselect radio'`][1]");
   }
 
   @Override
   public By forgotPasswordOption() {
-    return flakyLabelContains("Password");
+    // FLAKY: two identical radio buttons; second is Password.
+    return AppiumBy.iOSClassChain("**/XCUIElementTypeButton[`name == 'icon unselect radio'`][2]");
   }
 
   @Override
   public By chooserContinueButton() {
-    return flakyLabelContains("Continue");
+    return AppiumBy.accessibilityId("CONTINUE");
   }
 
   @Override
   public By chooserCloseButton() {
-    return flakyLabelContains("Close");
+    return AppiumBy.accessibilityId("CLOSE");
   }
 
   @Override
   public By resetEmailField() {
-    return flakyLabelContains("Enter Email");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND (placeholderValue == 'Enter Email' OR placeholderValue == 'Enter Username / Email')");
   }
 
   @Override
   public By resetSendButton() {
-    return flakyLabelContains("Send");
+    return AppiumBy.iOSNsPredicateString("name == 'CONTINUE' OR name == 'Continue'");
   }
 
   @Override
   public By resetScreenCloseButton() {
-    return flakyLabelContains("Cancel");
+    return AppiumBy.accessibilityId("cancel icon");
   }
 
   @Override
   public By resetScreenCancelButton() {
-    return flakyLabelContains("Cancel");
+    return AppiumBy.accessibilityId("Cancel");
   }
 
   @Override
   public By resetUsernameEmailOrUsernameOption() {
-    return flakyLabelContains("Email or Username");
+    return AppiumBy.accessibilityId("Email");
   }
 
   @Override
   public By resetUsernamePhoneOption() {
-    return flakyLabelContains("Phone");
-  }
-
-  private static By flakyLabelContains(String text) {
-    String escaped = text.replace("'", "\\'");
-    return AppiumBy.iOSNsPredicateString(
-        "label CONTAINS[c] '" + escaped + "' OR name CONTAINS[c] '" + escaped + "'");
+    return AppiumBy.accessibilityId("Phone");
   }
 }
