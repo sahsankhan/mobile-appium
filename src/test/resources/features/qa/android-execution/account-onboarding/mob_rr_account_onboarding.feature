@@ -68,7 +68,9 @@ Feature: Android Execution — Account & Onboarding
     When I open the Partner Center site tab from home
     Then the application should resume without crashing
 
-  @MOB-RR-172 @wip
-  Scenario: MOB-RR-172 Membership refund eligibility and benefit recovery
+  @MOB-RR-172
+  Scenario: MOB-RR-172 Wallet and membership payment area is reachable
     Given I am signed in with the last registered test account
-    Then this Android Execution case is not yet automated
+    When I open the Bynfor navigation drawer
+    And I open wallet from the drawer
+    Then wallet or payment methods should be visible

@@ -21,4 +21,14 @@ public class AndroidMyListingLocators implements MyListingLocators {
   public By emptyListMessage() {
     return AndroidLocatorSupport.resourceId(PKG + ":id/tvMessage");
   }
+
+  @Override
+  public By listAnItemTitle() {
+    return AndroidLocatorSupport.resourceId("android:id/message");
+  }
+
+  @Override
+  public By backButton() {
+    return AndroidLocatorSupport.resourceId("android:id/button2");
+  }
 }

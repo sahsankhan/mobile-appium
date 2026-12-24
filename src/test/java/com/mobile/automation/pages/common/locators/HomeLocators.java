@@ -21,4 +21,18 @@ public interface HomeLocators {
   By siteTabByLabel(String label);
 
   By firstFeaturedProductCard();
+
+  By instantBuyListingsEntry();
+
+  By firstInstantBuyProductTile();
+
+  By instantBuyPricedProductLabel();
+
+  By sealedBidEntry();
+
+  By toolbarShoppingCartButton();
+
+  By bestOfferHomeSection();
+
+  By bestOfferProductAtIndex(int zeroBasedIndex);
 }

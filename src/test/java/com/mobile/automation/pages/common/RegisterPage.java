@@ -178,7 +178,8 @@ public class RegisterPage extends BasePage {
 
   public boolean isCaptchaRequired() {
     scrollToFormSection(CAPTCHA_INPUT_ID, locators.captchaInputField());
-    return WaitHelper.isVisibleWithin(driver, locators.captchaInputField(), Duration.ofSeconds(5))
+    int waitSec = platform == Platform.ANDROID ? 12 : 5;
+    return WaitHelper.isVisibleWithin(driver, locators.captchaInputField(), Duration.ofSeconds(waitSec))
         || isPresent(locators.captchaInputField())
         || isPresent(locators.captchaImageView());
   }
@@ -282,26 +283,28 @@ public class RegisterPage extends BasePage {
     int maxAttempts = TestConfig.getInt("test.register.captcha.maxAttempts", 8);
 
     for (int attempt = 1; attempt <= maxAttempts; attempt++) {
-      if (!isCaptchaRequired()) {
-        acceptTermsAndConditions();
-        tapRegisterWhenEnabled();
-        return isEmailAlreadyRegisteredError();
-      }
       if (attempt > 1) {
         refreshCaptchaImage();
       }
-      String code = manual;
-      if (code.isBlank()) {
-        code = readCaptchaCodeFromScreen();
-        if (code.isBlank()
-            || looksLikeKeyboardOcr(code)
-            || code.length() < minLen
-            || code.length() > maxLen) {
-          LOG.warn("CAPTCHA OCR rejected (len {}): {}", code.length(), code);
+      if (isCaptchaRequired()) {
+        String code = manual;
+        if (code.isBlank()) {
+          code = readCaptchaCodeFromScreen();
+          if (code.isBlank()
+              || looksLikeKeyboardOcr(code)
+              || code.length() < minLen
+              || code.length() > maxLen) {
+            LOG.warn("CAPTCHA OCR rejected (len {}): {}", code.length(), code);
+            continue;
+          }
+        }
+        enterCaptchaIfPresent(code);
+        if (!captchaFieldLooksFilled()) {
+          LOG.warn("CAPTCHA field empty after type (attempt {}) — retrying OCR", attempt);
+          manual = "";
           continue;
         }
       }
-      enterCaptchaIfPresent(code);
       acceptTermsAndConditions();
       if (!isRegisterSubmitEnabled()) {
         manual = "";
@@ -357,11 +360,49 @@ public class RegisterPage extends BasePage {
 
   private void tapRegisterWhenEnabled() {
     dismissKeyboardIfPresent();
-    tapRegisterTitleToDismissAutofill();
-    WaitHelper.untilTrue(
-        driver, d -> isRegisterSubmitEnabled(), Duration.ofSeconds(90));
-    tapIosOrClick(WaitHelper.present(driver, locators.registerSubmitButton(), Duration.ofSeconds(10)));
+    if (platform == Platform.IOS) {
+      tapRegisterTitleToDismissAutofill();
+      WaitHelper.untilTrue(driver, d -> isRegisterSubmitEnabled(), Duration.ofSeconds(90));
+      tapIosOrClick(
+          WaitHelper.present(driver, locators.registerSubmitButton(), Duration.ofSeconds(10)));
+      acceptSystemDialogsIfShown();
+      return;
+    }
+    for (int tapAttempt = 0; tapAttempt < 3; tapAttempt++) {
+      try {
+        WaitHelper.enabledAndClickable(driver, locators.registerSubmitButton(), Duration.ofSeconds(45))
+            .click();
+        acceptSystemDialogsIfShown();
+        return;
+      } catch (org.openqa.selenium.StaleElementReferenceException stale) {
+        LOG.debug("Register button stale on tap — retry {}", tapAttempt + 1);
+      }
+    }
+    WaitHelper.clickable(driver, locators.registerSubmitButton()).click();
     acceptSystemDialogsIfShown();
+  }
+
+  private boolean captchaFieldLooksFilled() {
+    if (!WaitHelper.isVisibleWithin(driver, locators.captchaInputField(), Duration.ofSeconds(2))) {
+      return true;
+    }
+    try {
+      WebElement field = driver.findElement(locators.captchaInputField());
+      String text = field.getText();
+      if (text == null || text.isBlank()) {
+        text = field.getAttribute("value");
+      }
+      if (text == null) {
+        return false;
+      }
+      String trimmed = text.trim();
+      if (platform == Platform.IOS && isIosPlaceholderValue(trimmed)) {
+        return false;
+      }
+      return trimmed.length() >= 4;
+    } catch (Exception e) {
+      return false;
+    }
   }
 
   private boolean isRegisterSubmitEnabled() {

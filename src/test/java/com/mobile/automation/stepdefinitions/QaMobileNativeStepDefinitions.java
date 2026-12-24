@@ -180,6 +180,11 @@ public class QaMobileNativeStepDefinitions {
     PageFactory.appShellPage().waitForLaunch();
   }
 
+  @Then("the product sale deadline should be visible on details")
+  public void theProductSaleDeadlineShouldBeVisibleOnDetails() {
+    PageFactory.productDetailsPage().assertSaleDeadlineLabelVisible();
+  }
+
   @Then("the application should resume without crashing")
   public void theApplicationShouldResumeWithoutCrashing() {
     boolean ok =

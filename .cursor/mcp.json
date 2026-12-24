@@ -16,6 +16,14 @@
         "APPIUM_MCP_ON_CLIENT_DISCONNECT": "skip",
         "APPIUM_MCP_APPS_ENABLED": "false"
       }
+    },
+    "google-drive": {
+      "type": "http",
+      "url": "https://api.cursor.com/rest-mcp/google-drive/mcp"
+    },
+    "google-sheets": {
+      "type": "http",
+      "url": "https://api.cursor.com/rest-mcp/google-sheets/mcp"
     }
   }
 }

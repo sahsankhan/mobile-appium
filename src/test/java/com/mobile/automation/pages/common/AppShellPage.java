@@ -71,7 +71,13 @@ public class AppShellPage extends BasePage {
     waitForLaunch();
   }
 
-  /** MOB-RR-131 / native resume smoke — full checkout path is still @wip. */
+  public void pressAndroidBack() {
+    if (platform == Platform.ANDROID) {
+      ((AndroidDriver) driver).pressKey(new io.appium.java_client.android.nativekey.KeyEvent(
+          io.appium.java_client.android.nativekey.AndroidKey.BACK));
+    }
+  }
+
   public void sendAppToBackgroundForSeconds(int seconds) {
     Duration duration = Duration.ofSeconds(Math.max(1, seconds));
     switch (platform) {

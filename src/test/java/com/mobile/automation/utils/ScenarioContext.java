@@ -19,6 +19,10 @@ public final class ScenarioContext {
     return account;
   }
 
+  public static RegisteredAccount getLastRegisteredAccountOrNull() {
+    return LAST_REGISTERED.get();
+  }
+
   public static void clear() {
     LAST_REGISTERED.remove();
   }

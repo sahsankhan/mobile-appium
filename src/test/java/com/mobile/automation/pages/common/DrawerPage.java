@@ -153,6 +153,30 @@ public class DrawerPage extends BasePage {
     openDrawerExpandedItem(expandedItemLabel);
   }
 
+  public void openMyShoppingPurchaseHistory() {
+    expandDrawerCategory("My Shopping");
+    openDrawerExpandedItem("Purchase History");
+  }
+
+  public void openMyShoppingBidsOffers() {
+    expandDrawerCategory("My Shopping");
+    openDrawerExpandedItem("Bids/Offers");
+  }
+
+  public void openWalletFromDrawer() {
+    expandDrawerCategory("Wallet");
+  }
+
+  public void openMyWalletFromDrawer() {
+    expandDrawerCategory("Wallet");
+    openDrawerExpandedItem("My Wallet");
+  }
+
+  public void openEarningIssuesFromDrawer() {
+    expandDrawerCategory("Wallet");
+    openDrawerExpandedItem("Earning Issues");
+  }
+
   private void scrollDrawerTitleIntoView(String title) {
     if (platform != Platform.ANDROID) {
       By target = locators.drawerCategoryTitle(title);

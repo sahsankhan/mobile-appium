@@ -65,10 +65,57 @@ public class AndroidHomeLocators implements HomeLocators {
 
   @Override
   public By firstFeaturedProductCard() {
-    // FLAKY: first card in home feed — no stable product id on tile container
+    // FLAKY: first card in home feed — rvProductBestOfBuy absent on current home layout (MCP Dec 2025)
     return AndroidLocatorSupport.uiAutomator(
         "new UiSelector().resourceId(\""
             + PKG
-            + ":id/rvProductBestOfBuy\").childSelector(new UiSelector().className(\"android.widget.FrameLayout\").clickable(true).instance(0))");
+            + ":id/rvProduct\").childSelector(new UiSelector().className(\"android.widget.FrameLayout\").clickable(true).instance(0))");
+  }
+
+  @Override
+  public By sealedBidEntry() {
+    return AndroidLocatorSupport.resourceId(PKG + ":id/tvSealedBid");
+  }
+
+  @Override
+  public By instantBuyListingsEntry() {
+    return AndroidLocatorSupport.resourceId(PKG + ":id/tvBuyNow");
+  }
+
+  @Override
+  public By toolbarShoppingCartButton() {
+    return AndroidLocatorSupport.accessibilityOrResourceId("Add to Cart", PKG + ":id/action_cart");
+  }
+
+  @Override
+  public By instantBuyPricedProductLabel() {
+    return AndroidLocatorSupport.uiAutomator(
+        "new UiSelector().resourceId(\""
+            + PKG
+            + ":id/tvPrice\").textContains(\"$\")");
+  }
+
+  @Override
+  public By firstInstantBuyProductTile() {
+    // FLAKY: first tile under nested rvProduct grid (instant buy section)
+    return AndroidLocatorSupport.uiAutomator(
+        "new UiSelector().resourceId(\""
+            + PKG
+            + ":id/rvProduct\").childSelector(new UiSelector().className(\"android.widget.FrameLayout\").clickable(true).instance(0))");
+  }
+
+  @Override
+  public By bestOfferHomeSection() {
+    return AndroidLocatorSupport.resourceId(PKG + ":id/lnSimplified_bestOffer");
+  }
+
+  @Override
+  public By bestOfferProductAtIndex(int zeroBasedIndex) {
+    return AndroidLocatorSupport.uiAutomator(
+        "new UiSelector().resourceId(\""
+            + PKG
+            + ":id/rv_best_offer\").childSelector(new UiSelector().className(\"android.widget.FrameLayout\").clickable(true).instance("
+            + zeroBasedIndex
+            + "))");
   }
 }

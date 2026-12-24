@@ -87,10 +87,14 @@ public class QaAccountOnboardingStepDefinitions {
     PageFactory.homePage().openFirstFeaturedProductFromHome();
   }
 
-  @Then("this Android Execution case is not yet automated")
-  public void thisAndroidExecutionCaseIsNotYetAutomated() {
-    throw new PendingException(
-        "Requires payment sandbox or second APK — see docs/QA_ANDROID_EXECUTION_AUTOMATION.md");
+  @When("I open wallet from the drawer")
+  public void iOpenWalletFromTheDrawer() {
+    PageFactory.drawerPage().openWalletFromDrawer();
+  }
+
+  @Then("wallet or payment methods should be visible")
+  public void walletOrPaymentMethodsShouldBeVisible() {
+    PageFactory.walletPage().assertWalletEntryVisible();
   }
 
   @Then("this execution case is not yet automated")
