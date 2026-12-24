@@ -11,9 +11,18 @@
   "ios": {
     "platformName": "iOS",
     "appium:automationName": "XCUITest",
-    "appium:app": "apps/your-app.ipa",
-    "appium:bundleId": "com.example.app",
-    "appium:autoAcceptAlerts": true,
+    "appium:app": "/Users/syedzubairalam/bynfor ios/bynfor-v3-mobile-automation/apps/Bynfor DEV.app",
+    "appium:bundleId": "com.bynfordev",
+    "appium:deviceName": "iPhone 17",
+    "appium:platformVersion": "26.3",
+    "appium:udid": "4090A368-7567-41BC-A4A7-C779701F2B60",
+    "appium:usePrebuiltWDA": true,
+    "appium:derivedDataPath": "/Users/syedzubairalam/Library/Developer/Xcode/DerivedData/WebDriverAgent-hgpswlhegpgxivhacximgltvqgsp",
+    "appium:autoFillPasswords": false,
+    "appium:autoAcceptAlerts": false,
+    "appium:autoDismissAlerts": false,
+    "appium:connectHardwareKeyboard": true,
+    "appium:forceSimulatorSoftwareKeyboardPresence": false,
     "appium:noReset": false
   }
 }

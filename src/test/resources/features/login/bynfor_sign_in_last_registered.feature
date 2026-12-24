@@ -1,4 +1,4 @@
-@regression @android @sign-in-saved
+@regression @android @ios @sign-in-saved
 Feature: Bynfor sign in with last registered account
   Uses config/last-registered-account.properties or test.user.* from register-login.
 

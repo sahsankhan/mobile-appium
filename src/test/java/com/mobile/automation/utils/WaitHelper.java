@@ -43,6 +43,23 @@ public final class WaitHelper {
     return wait(driver).until(ExpectedConditions.elementToBeClickable(locator));
   }
 
+  public static WebElement present(AppiumDriver driver, By locator) {
+    return wait(driver).until(ExpectedConditions.presenceOfElementLocated(locator));
+  }
+
+  public static WebElement present(AppiumDriver driver, By locator, Duration timeout) {
+    return new WebDriverWait(driver, timeout).until(ExpectedConditions.presenceOfElementLocated(locator));
+  }
+
+  public static boolean isPresentWithin(AppiumDriver driver, By locator, Duration timeout) {
+    try {
+      new WebDriverWait(driver, timeout).until(ExpectedConditions.presenceOfElementLocated(locator));
+      return true;
+    } catch (TimeoutException e) {
+      return false;
+    }
+  }
+
   public static void gone(AppiumDriver driver, By locator, Duration timeout) {
     new WebDriverWait(driver, timeout).until(ExpectedConditions.invisibilityOfElementLocated(locator));
   }

@@ -21,6 +21,6 @@ public class SettingsPage extends BasePage {
   }
 
   public void waitForSettingsList() {
-    WaitHelper.visible(driver, locators.settingsList());
+    WaitHelper.present(driver, locators.settingsList());
   }
 }

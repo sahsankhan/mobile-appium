@@ -8,6 +8,7 @@ reports/
 package-lock.json
 *.apk
 *.ipa
+*.app/
 .idea/
 *.iml
 .DS_Store

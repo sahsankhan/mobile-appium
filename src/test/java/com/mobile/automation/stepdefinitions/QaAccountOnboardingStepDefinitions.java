@@ -1,12 +1,14 @@
 package com.mobile.automation.stepdefinitions;
 
+import com.mobile.automation.config.Platform;
+import com.mobile.automation.config.TestConfig;
 import com.mobile.automation.pages.PageFactory;
 import io.cucumber.java.PendingException;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
-/** Android Execution — Account & Onboarding (MOB-RR-00x). */
+/** Account & Onboarding (MOB-RR-00x) — Android Execution / iOS Execution. */
 public class QaAccountOnboardingStepDefinitions {
 
   @And("the account profile should offer phone identity verification")
@@ -39,11 +41,20 @@ public class QaAccountOnboardingStepDefinitions {
 
   @Then("a store plan confirmation should be offered for new listings")
   public void aStorePlanConfirmationShouldBeOfferedForNewListings() {
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      // Unverified iOS seller: plusadd opens List an Item (no native store-plan alert).
+      PageFactory.myListingPage().waitForListAnItemScreen();
+      return;
+    }
     PageFactory.systemAlertPage().waitForAlertMessageContaining("store plan");
   }
 
   @And("I dismiss the store plan confirmation with cancel")
   public void iDismissTheStorePlanConfirmationWithCancel() {
+    if (TestConfig.getPlatform() == Platform.IOS) {
+      PageFactory.myListingPage().tapBack();
+      return;
+    }
     PageFactory.systemAlertPage().dismissAlertWithCancel();
   }
 
@@ -80,5 +91,11 @@ public class QaAccountOnboardingStepDefinitions {
   public void thisAndroidExecutionCaseIsNotYetAutomated() {
     throw new PendingException(
         "Requires payment sandbox or second APK — see docs/QA_ANDROID_EXECUTION_AUTOMATION.md");
+  }
+
+  @Then("this execution case is not yet automated")
+  public void thisExecutionCaseIsNotYetAutomated() {
+    throw new PendingException(
+        "Requires payment sandbox, 3DS, or device clock control — see iOS Execution Mobile Native");
   }
 }

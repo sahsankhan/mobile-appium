@@ -8,11 +8,12 @@ public class IosSettingsLocators implements SettingsLocators {
 
   @Override
   public By screenTitle() {
-    return AppiumBy.iOSNsPredicateString("label == 'Setting'");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeNavigationBar' AND name == 'Setting'");
   }
 
   @Override
   public By settingsList() {
-    return AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeTable'");
+    return AppiumBy.accessibilityId("Personal Information");
   }
 }

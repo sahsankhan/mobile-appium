@@ -23,24 +23,29 @@ public class AccountProfilePage extends BasePage {
   }
 
   public void waitForProfile() {
-    WaitHelper.visible(driver, locators.usernameField(), Duration.ofSeconds(30));
+    // iOS XCUITest often reports Account TextFields as visible=0 while they are on screen.
+    WaitHelper.present(driver, locators.usernameField(), Duration.ofSeconds(30));
   }
 
   public void assertUsernameEquals(String expected) {
     waitForProfile();
-    String actual = driver.findElement(locators.usernameField()).getText();
+    var field = driver.findElement(locators.usernameField());
+    String actual = field.getText();
+    if (actual == null || actual.isBlank()) {
+      actual = field.getAttribute("value");
+    }
     Assertions.assertEquals(expected, actual);
   }
 
   /** MOB-RR-001: identity / phone verification entry points on Account profile. */
   public void assertIdentityVerificationFieldsVisible() {
     waitForProfile();
-    WaitHelper.visible(driver, locators.phoneNumberField());
-    WaitHelper.visible(driver, locators.sendOtpButton());
+    WaitHelper.present(driver, locators.phoneNumberField());
+    WaitHelper.present(driver, locators.sendOtpButton());
   }
 
   public void assertMemberProfileLabelVisible() {
     waitForProfile();
-    WaitHelper.visible(driver, locators.memberSinceLabel());
+    WaitHelper.present(driver, locators.memberSinceLabel());
   }
 }

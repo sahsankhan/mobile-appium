@@ -170,5 +170,26 @@
         <cucumber.filter.tags>@android and @qa-suite-mobile-native and not @wip</cucumber.filter.tags>
       </properties>
     </profile>
+    <profile>
+      <id>ios-qa-account-onboarding</id>
+      <properties>
+        <platform>ios</platform>
+        <cucumber.filter.tags>@ios and @qa-suite-account-onboarding and not @wip and not @register-login</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
+      <id>ios-qa-mobile-native</id>
+      <properties>
+        <platform>ios</platform>
+        <cucumber.filter.tags>@ios and @qa-suite-mobile-native and not @wip</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
+      <id>ios-qa-seller-lifecycle</id>
+      <properties>
+        <platform>ios</platform>
+        <cucumber.filter.tags>@ios and @qa-suite-seller-lifecycle and not @wip</cucumber.filter.tags>
+      </properties>
+    </profile>
   </profiles>
 </project>

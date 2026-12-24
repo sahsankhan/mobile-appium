@@ -8,16 +8,16 @@ public class IosLogoutDialogLocators implements LogoutDialogLocators {
 
   @Override
   public By title() {
-    return AppiumBy.iOSNsPredicateString("label == 'Log Out'");
+    return AppiumBy.accessibilityId("Are you sure you want to log out?");
   }
 
   @Override
   public By confirmYes() {
-    return AppiumBy.iOSNsPredicateString("label == 'Yes'");
+    return AppiumBy.accessibilityId("Okay");
   }
 
   @Override
   public By confirmNo() {
-    return AppiumBy.iOSNsPredicateString("label == 'NO'");
+    return AppiumBy.accessibilityId("Cancel");
   }
 }

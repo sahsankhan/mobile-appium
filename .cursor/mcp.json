@@ -4,13 +4,17 @@
       "disabled": false,
       "timeout": 300,
       "type": "stdio",
-      "command": "node",
+      "command": "/Users/syedzubairalam/.nvm/versions/node/v22.24.0/bin/node",
       "args": [
-        "C:\\Users\\DC\\Downloads\\mobile-appium\\node_modules\\appium-mcp\\dist\\index.js"
+        "/Users/syedzubairalam/bynfor ios/bynfor-v3-mobile-automation/node_modules/appium-mcp/dist/index.js"
       ],
       "env": {
-        "ANDROID_HOME": "C:\\Users\\DC\\AppData\\Local\\Android\\Sdk",
-        "CAPABILITIES_CONFIG": "C:\\Users\\DC\\Downloads\\mobile-appium\\config\\capabilities.json"
+        "ANDROID_HOME": "/Users/syedzubairalam/Library/Android/sdk",
+        "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer",
+        "CAPABILITIES_CONFIG": "/Users/syedzubairalam/bynfor ios/bynfor-v3-mobile-automation/config/capabilities.json",
+        "APPIUM_MCP_WDA_APP_PATH": "/Users/syedzubairalam/Library/Developer/Xcode/DerivedData/WebDriverAgent-hgpswlhegpgxivhacximgltvqgsp/Build/Products/Debug-iphonesimulator/WebDriverAgentRunner-Runner.app",
+        "APPIUM_MCP_ON_CLIENT_DISCONNECT": "skip",
+        "APPIUM_MCP_APPS_ENABLED": "false"
       }
     }
   }

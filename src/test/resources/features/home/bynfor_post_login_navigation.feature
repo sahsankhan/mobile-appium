@@ -1,4 +1,4 @@
-@regression @android @smoke @signed-in @qa-suite-mobile-native
+@regression @android @ios @smoke @signed-in @qa-suite-mobile-native
 Feature: Bynfor post-login navigation
   Signed-in flows explored via appium-mcp (home, bottom nav, drawer, account).
 
