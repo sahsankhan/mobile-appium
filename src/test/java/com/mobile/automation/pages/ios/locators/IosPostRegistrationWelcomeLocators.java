@@ -8,7 +8,8 @@ public class IosPostRegistrationWelcomeLocators implements PostRegistrationWelco
 
   @Override
   public By continueButtonResourceId() {
-    return AppiumBy.iOSNsPredicateString("name == 'btn_continue'");
+    return AppiumBy.iOSNsPredicateString(
+        "name == 'Continue' AND type == 'XCUIElementTypeButton'");
   }
 
   @Override
@@ -18,12 +19,12 @@ public class IosPostRegistrationWelcomeLocators implements PostRegistrationWelco
 
   @Override
   public By welcomeSuccessMessage() {
-    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'successfully created'");
+    return AppiumBy.accessibilityId("You have successfully created a Bynfor Account");
   }
 
   @Override
   public By welcomeTitle() {
-    return AppiumBy.iOSNsPredicateString("label == 'Welcome'");
+    return AppiumBy.accessibilityId("Welcome");
   }
 
   @Override

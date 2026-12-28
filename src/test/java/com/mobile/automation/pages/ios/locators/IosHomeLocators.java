@@ -8,37 +8,42 @@ public class IosHomeLocators implements HomeLocators {
 
   @Override
   public By productSearchField() {
-    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'Search'");
+    // Do not match SpringBoard Spotlight ("Search") — only the in-app marketplace field.
+    return AppiumBy.iOSNsPredicateString(
+        "placeholderValue CONTAINS[c] 'Search Any' OR value CONTAINS[c] 'Search Any'");
   }
 
   @Override
   public By hamburgerMenuButton() {
-    return AppiumBy.iOSNsPredicateString("label == 'Bynfor'");
+    // Left nav (user drawer). `ic menu` is the search-bar category list, not logout.
+    return AppiumBy.accessibilityId("Menu");
   }
 
   @Override
   public By bottomNavHome() {
-    return AppiumBy.iOSNsPredicateString("label == 'Home'");
+    return AppiumBy.iOSNsPredicateString("label == 'Home' OR name == 'Home'");
   }
 
   @Override
   public By bottomNavAccount() {
-    return AppiumBy.iOSNsPredicateString("label == 'Account'");
+    return AppiumBy.iOSNsPredicateString("label == 'Account' OR name == 'Account'");
   }
 
   @Override
   public By bottomNavMoments() {
-    return AppiumBy.iOSNsPredicateString("label == 'Moments'");
+    return AppiumBy.iOSNsPredicateString("label == 'Moments' OR name == 'Moments'");
   }
 
   @Override
   public By bottomNavLiveChat() {
-    return AppiumBy.iOSNsPredicateString("label == 'Live Chat'");
+    return AppiumBy.iOSNsPredicateString("label == 'Live Chat' OR name == 'Live Chat'");
   }
 
   @Override
   public By bottomNavSelectedLabel(String label) {
-    return AppiumBy.iOSNsPredicateString("label == '" + label.replace("'", "\\'") + "'");
+    String escaped = label.replace("'", "\\'");
+    return AppiumBy.iOSNsPredicateString(
+        "label == '" + escaped + "' OR name == '" + escaped + "'");
   }
 
   @Override

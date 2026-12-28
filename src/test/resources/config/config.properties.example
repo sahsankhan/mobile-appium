@@ -11,8 +11,17 @@ android.app.package=com.example.app
 # Wireless/USB serial (local phone):
 # android.udid=192.168.100.93:32931
 
-ios.app.path=apps/your-app.ipa
-ios.bundle.id=com.example.app
+# iOS Simulator (.app, not a device .ipa). See docs/IOS_SETUP.md
+ios.app.path=apps/Bynfor DEV.app
+ios.bundle.id=com.bynfordev
+ios.device.name=iPhone 17
+ios.platform.version=26.3
+# From: xcrun simctl list devices available
+# ios.udid=
+# After the first successful WDA build:
+# ios.wda.usePrebuilt=true
+# ios.wda.derivedDataPath=/Users/<YOU>/Library/Developer/Xcode/DerivedData/WebDriverAgent-<HASH>
+ios.wda.launch.timeout.seconds=240
 
 auto.grant.permissions=true
 no.reset=false

@@ -5,42 +5,38 @@ import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.By;
 
 /**
- * iOS Bynfor login — placeholder until accessibility IDs exist on the iOS build.
+ * iOS Bynfor login — captured from Bynfor DEV.app on iPhone 17 Simulator (XCUITest page source).
  *
- * <p>FLAKY (tier 5): partial label predicates break with locale/copy changes. Replace each method
- * with {@code AppiumBy.accessibilityId("…")} when the app team exposes identifiers.
+ * <p>Text fields have no accessibility id. MCP (iPhone 17): {@code placeholderValue} stays after
+ * typing. Invalid-login alert sets {@code visible=false} on the field, so wait with presence.
  */
 public class IosLoginLocators implements LoginLocators {
 
   @Override
   public By emailField() {
-    return flakyLabelContains("Username/Email");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeTextField' AND placeholderValue == 'Enter Username / Email'");
   }
 
   @Override
   public By passwordField() {
-    return flakyLabelContains("Enter Password");
+    return AppiumBy.iOSNsPredicateString(
+        "type == 'XCUIElementTypeSecureTextField' AND placeholderValue == 'Enter Password'");
   }
 
   @Override
   public By signInButton() {
-    return flakyLabelContains("Sign in");
+    return AppiumBy.accessibilityId("Login");
   }
 
   @Override
   public By forgotCredentialsLink() {
-    return flakyLabelContains("Forgot Username or Password");
+    // XCUITest often reports this StaticText as visible=0 even when it is on screen.
+    return AppiumBy.iOSNsPredicateString("name == 'Forgot Username or Password?'");
   }
 
   @Override
   public By registerLink() {
-    return flakyLabelContains("Register");
-  }
-
-  // FLAKY: tier 5 — do not copy to new screens; use accessibility id from iOS build.
-  private static By flakyLabelContains(String text) {
-    String escaped = text.replace("'", "\\'");
-    return AppiumBy.iOSNsPredicateString(
-        "label CONTAINS[c] '" + escaped + "' OR name CONTAINS[c] '" + escaped + "'");
+    return AppiumBy.accessibilityId("Register");
   }
 }

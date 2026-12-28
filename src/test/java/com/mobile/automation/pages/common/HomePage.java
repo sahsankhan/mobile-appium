@@ -27,12 +27,38 @@ public class HomePage extends BasePage {
   }
 
   public boolean isHomeScreenDisplayed() {
+    dismissIosBlockingAlerts();
+    if (platform == Platform.IOS) {
+      if (isIosLoginOrTermsOverlayPresent()) {
+        return false;
+      }
+      return WaitHelper.isPresentWithin(driver, locators.productSearchField(), Duration.ofSeconds(4))
+          && WaitHelper.isPresentWithin(
+              driver, locators.hamburgerMenuButton(), Duration.ofSeconds(2));
+    }
     BlockingDialogHelper.dismissAnrIfPresent(driver);
     return WaitHelper.isVisibleWithin(driver, locators.productSearchField(), Duration.ofSeconds(5))
         || WaitHelper.isVisibleWithin(driver, locators.bottomNavHome(), Duration.ofSeconds(2));
   }
 
   public void waitForHomeScreen() {
+    dismissIosBlockingAlerts();
+    if (platform == Platform.IOS) {
+      WaitHelper.untilTrue(
+          driver,
+          d -> {
+            dismissIosBlockingAlerts();
+            if (isIosLoginOrTermsOverlayPresent()) {
+              return false;
+            }
+            return WaitHelper.isPresentWithin(
+                    d, locators.productSearchField(), Duration.ofSeconds(1))
+                && WaitHelper.isPresentWithin(
+                    d, locators.hamburgerMenuButton(), Duration.ofSeconds(1));
+          },
+          Duration.ofSeconds(75));
+      return;
+    }
     BlockingDialogHelper.dismissAnrIfPresent(driver);
     boolean ready =
         WaitHelper.waitForAnyVisible(
@@ -46,6 +72,36 @@ public class HomePage extends BasePage {
   }
 
   public void openHamburgerMenu() {
+    dismissIosBlockingAlerts();
+    if (platform == Platform.IOS) {
+      if (isIosLoginOrTermsOverlayPresent()) {
+        throw new IllegalStateException(
+            "Cannot open drawer — login/terms overlay is showing (not signed-in home)");
+      }
+      if (WaitHelper.isPresentWithin(
+          driver, AppiumBy.accessibilityId("Setting"), Duration.ofSeconds(2))) {
+        return;
+      }
+      for (int attempt = 0; attempt < 3; attempt++) {
+        dismissIosBlockingAlerts();
+        if (isIosLoginOrTermsOverlayPresent()) {
+          throw new IllegalStateException(
+              "Cannot open drawer — login/terms overlay appeared while opening Menu");
+        }
+        if (!WaitHelper.isPresentWithin(
+            driver, locators.hamburgerMenuButton(), Duration.ofSeconds(5))) {
+          continue;
+        }
+        tapIosOrClick(
+            WaitHelper.present(driver, locators.hamburgerMenuButton(), Duration.ofSeconds(5)));
+        if (WaitHelper.isPresentWithin(
+            driver, AppiumBy.accessibilityId("Setting"), Duration.ofSeconds(4))) {
+          return;
+        }
+      }
+      throw new IllegalStateException(
+          "Drawer Menu not available — check target/screenshots (often still on login)");
+    }
     BlockingDialogHelper.dismissAnrIfPresent(driver);
     WaitHelper.clickableAny(
             driver,
@@ -57,6 +113,25 @@ public class HomePage extends BasePage {
         .click();
   }
 
+  /** Close the left drawer when it is open (Setting visible). Safe no-op otherwise. */
+  public void closeHamburgerMenuIfOpen() {
+    dismissIosBlockingAlerts();
+    if (!WaitHelper.isPresentWithin(
+        driver, AppiumBy.accessibilityId("Setting"), Duration.ofSeconds(1))) {
+      return;
+    }
+    if (WaitHelper.isPresentWithin(
+        driver, locators.hamburgerMenuButton(), Duration.ofSeconds(3))) {
+      tapPresent(locators.hamburgerMenuButton(), Duration.ofSeconds(3));
+    }
+    WaitHelper.untilTrue(
+        driver,
+        d ->
+            !WaitHelper.isPresentWithin(
+                d, AppiumBy.accessibilityId("Setting"), Duration.ofSeconds(1)),
+        Duration.ofSeconds(8));
+  }
+
   public void openBottomTabHome() {
     tap(locators.bottomNavHome());
     waitForHomeScreen();
@@ -64,23 +139,28 @@ public class HomePage extends BasePage {
 
   public void openBottomTabAccount() {
     tap(locators.bottomNavAccount());
+    dismissIosBlockingAlerts();
   }
 
   public void openBottomTabMoments() {
     tap(locators.bottomNavMoments());
+    dismissIosBlockingAlerts();
   }
 
   public void openBottomTabLiveChat() {
     tap(locators.bottomNavLiveChat());
+    dismissIosBlockingAlerts();
   }
 
   public void waitForBottomTabSelected(String label) {
-    WaitHelper.visible(driver, locators.bottomNavSelectedLabel(label), Duration.ofSeconds(20));
+    dismissIosBlockingAlerts();
+    WaitHelper.present(driver, locators.bottomNavSelectedLabel(label), Duration.ofSeconds(20));
   }
 
   public void waitForBottomNavigationBar() {
-    WaitHelper.visible(driver, locators.bottomNavHome(), Duration.ofSeconds(15));
-    WaitHelper.visible(driver, locators.bottomNavAccount(), Duration.ofSeconds(5));
+    dismissIosBlockingAlerts();
+    WaitHelper.present(driver, locators.bottomNavHome(), Duration.ofSeconds(15));
+    WaitHelper.present(driver, locators.bottomNavAccount(), Duration.ofSeconds(5));
   }
 
   public void openSiteTab(String label) {

@@ -33,13 +33,13 @@ public class AppShellPage extends BasePage {
    * authenticated never shows {@code edt_Email}.
    */
   public void waitForLaunch() {
-    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
-    try {
-      driver.getPageSource();
-    } finally {
-      driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-    }
+    // Do not dump page source here — Moments walls make XCUITest hang until WDA times out.
     int splashWaitSec = TestConfig.getInt("smoke.wait.seconds", 90);
+    if (platform == Platform.IOS) {
+      WaitHelper.present(driver, locators.readyStateAnchor(), Duration.ofSeconds(splashWaitSec));
+      dismissIosBlockingAlerts();
+      return;
+    }
     Duration timeout = Duration.ofSeconds(splashWaitSec);
     long deadline = System.currentTimeMillis() + timeout.toMillis();
     BlockingDialogHelper.dismissAnrIfPresent(driver);
@@ -73,6 +73,15 @@ public class AppShellPage extends BasePage {
       return;
     }
     waitVisible(locators.readyStateAnchor());
+  }
+
+  /** After {@code simctl privacy} the process is often on SpringBoard, not Bynfor. */
+  public void bringToForegroundAndWait() {
+    if (platform == Platform.IOS) {
+      String bundle = TestConfig.get("ios.bundle.id");
+      ((IOSDriver) driver).activateApp(bundle);
+    }
+    waitForLaunch();
   }
 
   /** MOB-RR-129: kill process and cold-start the app package (session stays open). */

@@ -33,6 +33,9 @@ public final class DriverManager {
       return;
     }
     Platform platform = TestConfig.getPlatform();
+    if (platform == Platform.IOS) {
+      disableSimulatorPasswordAutofill();
+    }
     try {
       URL server = new URL(TestConfig.appiumServerUrl());
       AppiumDriver driver =
@@ -93,11 +96,66 @@ public final class DriverManager {
     if (!version.isBlank()) {
       options.setPlatformVersion(version);
     }
-    options.setAutoAcceptAlerts(true);
+    // Do not auto-accept (that takes Password AutoFill) and do not auto-dismiss
+    // (that taps Cancel on the iOS logout alert "Are you sure you want to log out?").
+    options.setAutoAcceptAlerts(false);
+    options.setAutoDismissAlerts(false);
+    // Official XCUITest toggle (iOS 16.4+ simulators). Java client 9.5 has no typed setter.
+    options.setCapability("appium:autoFillPasswords", false);
+    // Hardware keyboard hides the software overlay that covers CAPTCHA; WDA still types.
+    options.setConnectHardwareKeyboard(true);
+    options.setForceSimulatorSoftwareKeyboardPresence(false);
     options.setNoReset(TestConfig.getBoolean("no.reset", false));
     options.setFullReset(TestConfig.getBoolean("full.reset", false));
     options.setNewCommandTimeout(Duration.ofSeconds(TestConfig.getInt("element.timeout.seconds", 60)));
+    options.setWdaLaunchTimeout(
+        Duration.ofSeconds(TestConfig.getInt("ios.wda.launch.timeout.seconds", 240)));
+    if (TestConfig.getBoolean("ios.wda.usePrebuilt", false)) {
+      options.setUsePrebuiltWda(true);
+    }
+    String derived = TestConfig.get("ios.wda.derivedDataPath");
+    if (!derived.isBlank()) {
+      options.setDerivedDataPath(TestConfig.resolvePath(derived).toString());
+    }
     return options;
+  }
+
+  /**
+   * iOS Simulator Password AutoFill overwrites SecureTextFields and blocks register.
+   * The Settings toggle is {@code restrictedBool.allowPasswordAutoFill} in these plists, not
+   * {@code defaults write} on AdSheet/Passwords.
+   */
+  private static void disableSimulatorPasswordAutofill() {
+    String udid = TestConfig.get("ios.udid");
+    if (udid.isBlank()) {
+      return;
+    }
+    String home = System.getProperty("user.home");
+    String deviceData = home + "/Library/Developer/CoreSimulator/Devices/" + udid + "/data";
+    String[] plists = {
+      deviceData
+          + "/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles"
+          + "/Library/ConfigurationProfiles/UserSettings.plist",
+      deviceData + "/Library/UserConfigurationProfiles/EffectiveUserSettings.plist",
+      deviceData
+          + "/Library/UserConfigurationProfiles/PublicInfo/PublicEffectiveUserSettings.plist"
+    };
+    for (String plist : plists) {
+      try {
+        new ProcessBuilder(
+                "plutil",
+                "-replace",
+                "restrictedBool.allowPasswordAutoFill.value",
+                "-bool",
+                "NO",
+                plist)
+            .redirectErrorStream(true)
+            .start()
+            .waitFor();
+      } catch (Exception ignored) {
+        // Best-effort; session also sets appium:autoFillPasswords=false
+      }
+    }
   }
 
   public static void stopDriver() {

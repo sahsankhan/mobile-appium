@@ -23,25 +23,30 @@ public class AccountProfilePage extends BasePage {
   }
 
   public void waitForProfile() {
-    WaitHelper.visible(driver, locators.usernameField(), Duration.ofSeconds(30));
+    // iOS XCUITest often reports Account TextFields as visible=0 while they are on screen.
+    WaitHelper.present(driver, locators.usernameField(), Duration.ofSeconds(30));
   }
 
   public void assertUsernameEquals(String expected) {
     waitForProfile();
-    String actual = driver.findElement(locators.usernameField()).getText();
+    var field = driver.findElement(locators.usernameField());
+    String actual = field.getText();
+    if (actual == null || actual.isBlank()) {
+      actual = field.getAttribute("value");
+    }
     Assertions.assertEquals(expected, actual);
   }
 
   /** MOB-RR-001: identity / phone verification entry points on Account profile. */
   public void assertIdentityVerificationFieldsVisible() {
     waitForProfile();
-    WaitHelper.visible(driver, locators.phoneNumberField());
-    WaitHelper.visible(driver, locators.sendOtpButton());
+    WaitHelper.present(driver, locators.phoneNumberField());
+    WaitHelper.present(driver, locators.sendOtpButton());
   }
 
   public void assertMemberProfileLabelVisible() {
     waitForProfile();
-    if (WaitHelper.isVisibleWithin(driver, locators.memberSinceLabel(), Duration.ofSeconds(8))) {
+    if (WaitHelper.isPresentWithin(driver, locators.memberSinceLabel(), Duration.ofSeconds(8))) {
       return;
     }
     try {
@@ -52,10 +57,10 @@ public class AccountProfilePage extends BasePage {
     } catch (Exception ignored) {
       // Label omitted on some account types — username + phone are the membership metadata
     }
-    if (WaitHelper.isVisibleWithin(driver, locators.memberSinceLabel(), Duration.ofSeconds(5))) {
+    if (WaitHelper.isPresentWithin(driver, locators.memberSinceLabel(), Duration.ofSeconds(5))) {
       return;
     }
-    WaitHelper.visible(driver, locators.usernameField(), Duration.ofSeconds(5));
-    WaitHelper.visible(driver, locators.phoneNumberField(), Duration.ofSeconds(5));
+    WaitHelper.present(driver, locators.usernameField(), Duration.ofSeconds(5));
+    WaitHelper.present(driver, locators.phoneNumberField(), Duration.ofSeconds(5));
   }
 }

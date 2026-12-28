@@ -8,12 +8,16 @@ public class IosDrawerLocators implements DrawerLocators {
 
   @Override
   public By drawerUserName() {
-    return AppiumBy.iOSNsPredicateString("name CONTAINS 'UserName'");
+    return AppiumBy.iOSNsPredicateString(
+        "name == 'Setting' OR name == 'Log Out' OR name == 'Marketplace Categories'");
   }
 
   @Override
   public By settingsEntry() {
-    return AppiumBy.iOSNsPredicateString("label == 'Setting'");
+    // FLAKY: Setting chip Button has no accessibility id. Do not use name==Setting — that
+    // also matches the Settings nav title, whose sibling is Menu. icons-setting is unique.
+    return AppiumBy.xpath(
+        "//XCUIElementTypeImage[@name='icons-setting']/preceding-sibling::XCUIElementTypeButton");
   }
 
   @Override
@@ -23,7 +27,8 @@ public class IosDrawerLocators implements DrawerLocators {
 
   @Override
   public By logOutRow() {
-    return AppiumBy.iOSNsPredicateString("label == 'Log Out'");
+    // MCP: Log Out is XCUIElementTypeOther name/accessibility id "Log Out"; inner Button is absent.
+    return AppiumBy.accessibilityId("Log Out");
   }
 
   @Override
@@ -33,12 +38,17 @@ public class IosDrawerLocators implements DrawerLocators {
 
   @Override
   public By drawerCategoryTitle(String title) {
-    // FLAKY: label text until iOS ids confirmed
-    return AppiumBy.iOSNsPredicateString("label == '" + title.replace("'", "\\'") + "'");
+    String escaped = title.replace("'", "\\'");
+    // Prefer StaticText; fall back to named Other/Button — XCUITest type varies by build.
+    return AppiumBy.iOSNsPredicateString(
+        "name == '"
+            + escaped
+            + "' AND (type == 'XCUIElementTypeStaticText' OR type == 'XCUIElementTypeOther' OR"
+            + " type == 'XCUIElementTypeButton')");
   }
 
   @Override
   public By drawerExpandedItem(String label) {
-    return AppiumBy.iOSNsPredicateString("label == '" + label.replace("'", "\\'") + "'");
+    return AppiumBy.accessibilityId(label);
   }
 }

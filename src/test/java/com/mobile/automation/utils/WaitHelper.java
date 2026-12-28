@@ -6,6 +6,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -52,6 +53,23 @@ public final class WaitHelper {
 
   public static WebElement clickable(AppiumDriver driver, By locator) {
     return clickableAny(driver, Duration.ofSeconds(TestConfig.getInt("element.timeout.seconds", 60)), locator);
+  }
+
+  public static WebElement present(AppiumDriver driver, By locator) {
+    return wait(driver).until(ExpectedConditions.presenceOfElementLocated(locator));
+  }
+
+  public static WebElement present(AppiumDriver driver, By locator, Duration timeout) {
+    return new WebDriverWait(driver, timeout).until(ExpectedConditions.presenceOfElementLocated(locator));
+  }
+
+  public static boolean isPresentWithin(AppiumDriver driver, By locator, Duration timeout) {
+    try {
+      new WebDriverWait(driver, timeout).until(ExpectedConditions.presenceOfElementLocated(locator));
+      return true;
+    } catch (TimeoutException e) {
+      return false;
+    }
   }
 
   public static void gone(AppiumDriver driver, By locator, Duration timeout) {

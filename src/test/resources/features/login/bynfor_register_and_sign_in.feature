@@ -1,4 +1,4 @@
-@regression @android @register-login @MOB-RR-001 @qa-android @qa-suite-account-onboarding
+@regression @android @ios @register-login @MOB-RR-001 @qa-suite-account-onboarding
 Feature: Bynfor register then sign in
   Dev build auto-logs in after register (Welcome dialog on home). Sign-in runs only if login is shown again.
 

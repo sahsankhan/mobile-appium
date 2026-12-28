@@ -38,8 +38,8 @@ If Cursor does not load project MCP automatically:
 
 ## 3. Device + app
 
-- Phone connected: `adb devices` → `device`  
-- `config/capabilities.json` paths match your APK  
+- Android: phone connected, `adb devices` → `device`, `config/capabilities.json` paths match your APK  
+- iOS: Mac + Simulator booted; follow `docs/IOS_SETUP.md` and point `capabilities.json` at your `.app`, UDID, and WDA paths  
 
 Optional: keep `npx appium` running on **4723** if you use **remote** Appium mode in MCP; embedded mode can start sessions without a separate server.
 
