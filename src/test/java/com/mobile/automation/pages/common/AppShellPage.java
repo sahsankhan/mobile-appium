@@ -7,6 +7,7 @@ import com.mobile.automation.pages.common.locators.AppShellLocators;
 import com.mobile.automation.pages.ios.locators.IosAppShellLocators;
 import io.appium.java_client.AppiumDriver;
 
+import com.mobile.automation.utils.BlockingDialogHelper;
 import com.mobile.automation.utils.WaitHelper;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.ios.IOSDriver;
@@ -27,7 +28,10 @@ public class AppShellPage extends BasePage {
         };
   }
 
-  /** Driver is already attached in Hooks; wait through splash until login anchor is visible. */
+  /**
+   * Wait through splash until login <em>or</em> signed-in home is visible. Relaunch while
+   * authenticated never shows {@code edt_Email}.
+   */
   public void waitForLaunch() {
     driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
     try {
@@ -36,7 +40,31 @@ public class AppShellPage extends BasePage {
       driver.manage().timeouts().implicitlyWait(Duration.ZERO);
     }
     int splashWaitSec = TestConfig.getInt("smoke.wait.seconds", 90);
-    WaitHelper.visible(driver, locators.readyStateAnchor(), Duration.ofSeconds(splashWaitSec));
+    Duration timeout = Duration.ofSeconds(splashWaitSec);
+    long deadline = System.currentTimeMillis() + timeout.toMillis();
+    BlockingDialogHelper.dismissAnrIfPresent(driver);
+    boolean ready =
+        WaitHelper.waitForAnyVisible(
+            driver,
+            Duration.ofSeconds(Math.min(15, splashWaitSec)),
+            locators.readyStateAnchor(),
+            locators.signedInHomeAnchor(),
+            locators.signedInHomeTab());
+    while (!ready && System.currentTimeMillis() < deadline) {
+      BlockingDialogHelper.dismissAnrIfPresent(driver);
+      long remaining = Math.max(2_000, deadline - System.currentTimeMillis());
+      ready =
+          WaitHelper.waitForAnyVisible(
+              driver,
+              Duration.ofMillis(Math.min(remaining, 15_000)),
+              locators.readyStateAnchor(),
+              locators.signedInHomeAnchor(),
+              locators.signedInHomeTab());
+    }
+    if (!ready) {
+      throw new org.openqa.selenium.TimeoutException(
+          "App did not reach login or signed-in home within " + splashWaitSec + "s");
+    }
   }
 
   public void assertReadyState() {

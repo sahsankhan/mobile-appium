@@ -14,10 +14,12 @@ public final class CaptchaOcrReader {
 
   private static final Logger LOG = LoggerFactory.getLogger(CaptchaOcrReader.class);
 
-  private static final List<String> WINDOWS_TESSERACT_CANDIDATES =
+  private static final List<String> TESSERACT_CANDIDATES =
       List.of(
           "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
-          "C:\\Program Files (x86)\\Tesseract-OCR\\tesseract.exe");
+          "C:\\Program Files (x86)\\Tesseract-OCR\\tesseract.exe",
+          "/usr/bin/tesseract",
+          "/usr/local/bin/tesseract");
 
   private CaptchaOcrReader() {}
 
@@ -78,7 +80,7 @@ public final class CaptchaOcrReader {
     if (onPath != null) {
       return onPath;
     }
-    for (String candidate : WINDOWS_TESSERACT_CANDIDATES) {
+    for (String candidate : TESSERACT_CANDIDATES) {
       if (Files.isExecutable(Path.of(candidate))) {
         return candidate;
       }

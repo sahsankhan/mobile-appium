@@ -27,6 +27,11 @@ public class IosDrawerLocators implements DrawerLocators {
   }
 
   @Override
+  public By logOutLabel() {
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'Log Out'");
+  }
+
+  @Override
   public By drawerCategoryTitle(String title) {
     // FLAKY: label text until iOS ids confirmed
     return AppiumBy.iOSNsPredicateString("label == '" + title.replace("'", "\\'") + "'");

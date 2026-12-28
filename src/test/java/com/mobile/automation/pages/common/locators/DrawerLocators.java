@@ -12,6 +12,9 @@ public interface DrawerLocators {
 
   By logOutRow();
 
+  /** Visible "Log Out" label when {@code llLogOut} is absent. */
+  By logOutLabel();
+
   /** Drawer category row title (e.g. Seller Area). */
   By drawerCategoryTitle(String title);
 

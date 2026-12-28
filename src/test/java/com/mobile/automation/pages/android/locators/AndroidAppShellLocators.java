@@ -23,6 +23,20 @@ public class AndroidAppShellLocators implements AppShellLocators {
     return AppiumBy.androidUIAutomator("new UiSelector().textContains(\"" + escape(text) + "\")");
   }
 
+  @Override
+  public By signedInHomeAnchor() {
+    String postLogin = TestConfig.get("post.login.anchor.resource.id");
+    if (!postLogin.isBlank()) {
+      return AndroidLocatorSupport.resourceId(postLogin);
+    }
+    return AndroidLocatorSupport.resourceId("com.bynfor.dev:id/edt_product_search");
+  }
+
+  @Override
+  public By signedInHomeTab() {
+    return AndroidLocatorSupport.resourceId("com.bynfor.dev:id/dashboard_home");
+  }
+
   private static String escape(String value) {
     return value.replace("\\", "\\\\").replace("\"", "\\\"");
   }

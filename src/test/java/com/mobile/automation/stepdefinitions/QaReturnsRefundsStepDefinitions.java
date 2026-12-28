@@ -10,7 +10,7 @@ public class QaReturnsRefundsStepDefinitions {
   public void openFeaturedForReturnPolicy() {
     PageFactory.homePage().waitForHomeScreen();
     PageFactory.homePage().dismissMomentRewardBannerIfPresent();
-    PageFactory.homePage().openFirstFeaturedProductFromHome();
+    PageFactory.homePage().openFirstPricedInstantBuyProduct();
   }
 
   @When("I open returns from purchase history in the my shopping drawer")

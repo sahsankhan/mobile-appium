@@ -6,7 +6,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -24,11 +23,22 @@ public final class WaitHelper {
   }
 
   public static WebElement visible(AppiumDriver driver, By locator) {
-    return wait(driver).until(ExpectedConditions.visibilityOfElementLocated(locator));
+    return visible(driver, locator, Duration.ofSeconds(TestConfig.getInt("element.timeout.seconds", 60)));
   }
 
   public static WebElement visible(AppiumDriver driver, By locator, Duration timeout) {
-    return new WebDriverWait(driver, timeout).until(ExpectedConditions.visibilityOfElementLocated(locator));
+    return new WebDriverWait(driver, timeout)
+        .ignoring(StaleElementReferenceException.class)
+        .until(
+            d -> {
+              BlockingDialogHelper.dismissAnrIfPresent(driver);
+              try {
+                WebElement element = d.findElement(locator);
+                return element.isDisplayed() ? element : null;
+              } catch (Exception ignored) {
+                return null;
+              }
+            });
   }
 
   public static boolean isVisibleWithin(AppiumDriver driver, By locator, Duration timeout) {
@@ -41,11 +51,20 @@ public final class WaitHelper {
   }
 
   public static WebElement clickable(AppiumDriver driver, By locator) {
-    return wait(driver).until(ExpectedConditions.elementToBeClickable(locator));
+    return clickableAny(driver, Duration.ofSeconds(TestConfig.getInt("element.timeout.seconds", 60)), locator);
   }
 
   public static void gone(AppiumDriver driver, By locator, Duration timeout) {
-    new WebDriverWait(driver, timeout).until(ExpectedConditions.invisibilityOfElementLocated(locator));
+    new WebDriverWait(driver, timeout)
+        .until(
+            d -> {
+              BlockingDialogHelper.dismissAnrIfPresent(driver);
+              try {
+                return !d.findElement(locator).isDisplayed();
+              } catch (Exception gone) {
+                return true;
+              }
+            });
   }
 
   public static WebElement enabledAndClickable(AppiumDriver driver, By locator, Duration timeout) {
@@ -53,6 +72,7 @@ public final class WaitHelper {
         .ignoring(StaleElementReferenceException.class)
         .until(
             d -> {
+              BlockingDialogHelper.dismissAnrIfPresent(driver);
               try {
                 WebElement element = d.findElement(locator);
                 if (!element.isDisplayed() || !element.isEnabled()) {
@@ -78,7 +98,11 @@ public final class WaitHelper {
       Duration polling) {
     new WebDriverWait(driver, timeout)
         .pollingEvery(polling)
-        .until(d -> Boolean.TRUE.equals(condition.apply(driver)));
+        .until(
+            d -> {
+              BlockingDialogHelper.dismissAnrIfPresent(driver);
+              return Boolean.TRUE.equals(condition.apply(driver));
+            });
   }
 
   public static boolean untilTrueOrTimeout(
@@ -105,6 +129,52 @@ public final class WaitHelper {
           return false;
         },
         timeout);
+  }
+
+  /** First locator that is displayed within timeout, or empty. */
+  public static java.util.Optional<By> firstVisibleLocator(
+      AppiumDriver driver, Duration timeout, By... locators) {
+    boolean found =
+        untilTrueOrTimeout(
+            driver,
+            d -> {
+              for (By locator : locators) {
+                if (isDisplayed(d, locator)) {
+                  return true;
+                }
+              }
+              return false;
+            },
+            timeout);
+    if (!found) {
+      return java.util.Optional.empty();
+    }
+    for (By locator : locators) {
+      if (isDisplayed(driver, locator)) {
+        return java.util.Optional.of(locator);
+      }
+    }
+    return java.util.Optional.empty();
+  }
+
+  public static WebElement clickableAny(AppiumDriver driver, Duration timeout, By... locators) {
+    return new WebDriverWait(driver, timeout)
+        .ignoring(StaleElementReferenceException.class)
+        .until(
+            d -> {
+              BlockingDialogHelper.dismissAnrIfPresent(driver);
+              for (By locator : locators) {
+                try {
+                  WebElement element = d.findElement(locator);
+                  if (element.isDisplayed() && element.isEnabled()) {
+                    return element;
+                  }
+                } catch (Exception ignored) {
+                  // try next candidate
+                }
+              }
+              return null;
+            });
   }
 
   private static boolean isDisplayed(AppiumDriver driver, By locator) {

@@ -16,7 +16,20 @@ public class AndroidHomeLocators implements HomeLocators {
 
   @Override
   public By hamburgerMenuButton() {
+    // Toolbar/logo content-desc — opens the drawer (MCP + Jenkins MOB-RR nav).
     return AppiumBy.accessibilityId("Bynfor");
+  }
+
+  @Override
+  public By instantBuySectionHeading() {
+    return AndroidLocatorSupport.uiAutomator(
+        "new UiSelector().textContains(\"INSTANT BUY\")");
+  }
+
+  @Override
+  public By offerSectionHeading() {
+    // Home shows "BEST OFFER" (and sometimes "OFFER") — not an exact "OFFER" label.
+    return AndroidLocatorSupport.uiAutomator("new UiSelector().textContains(\"OFFER\")");
   }
 
   @Override
@@ -84,7 +97,7 @@ public class AndroidHomeLocators implements HomeLocators {
 
   @Override
   public By toolbarShoppingCartButton() {
-    return AndroidLocatorSupport.accessibilityOrResourceId("Add to Cart", PKG + ":id/action_cart");
+    return AndroidLocatorSupport.resourceId(PKG + ":id/action_cart");
   }
 
   @Override
@@ -106,7 +119,7 @@ public class AndroidHomeLocators implements HomeLocators {
 
   @Override
   public By bestOfferHomeSection() {
-    return AndroidLocatorSupport.resourceId(PKG + ":id/lnSimplified_bestOffer");
+    return AndroidLocatorSupport.uiAutomator("new UiSelector().textContains(\"OFFER\")");
   }
 
   @Override
@@ -114,8 +127,8 @@ public class AndroidHomeLocators implements HomeLocators {
     return AndroidLocatorSupport.uiAutomator(
         "new UiSelector().resourceId(\""
             + PKG
-            + ":id/rv_best_offer\").childSelector(new UiSelector().className(\"android.widget.FrameLayout\").clickable(true).instance("
+            + ":id/tvPrice\").textContains(\"$\").instance("
             + zeroBasedIndex
-            + "))");
+            + ")");
   }
 }

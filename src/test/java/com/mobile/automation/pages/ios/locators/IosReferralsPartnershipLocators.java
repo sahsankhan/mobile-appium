@@ -44,7 +44,8 @@ public class IosReferralsPartnershipLocators implements ReferralsPartnershipLoca
   @Override
   public By visibleToolbarTitle(String title) {
     // FLAKY: title not confirmed on iOS — needs accessibility id from devs
-    return AppiumBy.iOSNsPredicateString("label == '" + title.replace("'", "\\'") + "'");
+    String escaped = title.replace("'", "\\'");
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] '" + escaped + "'");
   }
 
   @Override

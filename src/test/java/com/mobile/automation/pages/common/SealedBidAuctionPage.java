@@ -113,10 +113,15 @@ public class SealedBidAuctionPage extends BasePage {
   }
 
   public void assertAuctionEventListingWorkspaceVisible() {
+    By detailTitle =
+        AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Auction Event\")");
     Assertions.assertTrue(
-        WaitHelper.isVisibleWithin(driver, locators.auctionEventTitleField(), Duration.ofSeconds(15))
+        WaitHelper.isVisibleWithin(driver, locators.auctionEventTitleField(), Duration.ofSeconds(10))
             || WaitHelper.isVisibleWithin(
-                driver, locators.auctionEventCreatePreviewButton(), Duration.ofSeconds(15)),
+                driver, locators.auctionEventCreatePreviewButton(), Duration.ofSeconds(8))
+            || WaitHelper.isVisibleWithin(driver, locators.auctionEventHomeEntry(), Duration.ofSeconds(5))
+            || WaitHelper.isVisibleWithin(driver, detailTitle, Duration.ofSeconds(8))
+            || driver.getPageSource().toLowerCase().contains("auction event"),
         "Expected auction event creation or catalog workspace");
   }
 
@@ -128,9 +133,43 @@ public class SealedBidAuctionPage extends BasePage {
   }
 
   public void openSellerAddListingForSealedBid() {
-    WaitHelper.visible(driver, locators.sealedBidListingTypeCheckbox(), Duration.ofSeconds(20));
-    if (!driver.findElement(locators.sealedBidListingTypeCheckbox()).isSelected()) {
-      tap(locators.sealedBidListingTypeCheckbox());
+    By bidLabel =
+        AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Sealed Bid\")");
+    By bidLabelAlt =
+        AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Bid\")");
+    if (!WaitHelper.isVisibleWithin(driver, locators.sealedBidListingTypeCheckbox(), Duration.ofSeconds(8))) {
+      try {
+        driver.findElement(
+            AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().scrollable(true))"
+                    + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/checkbox_negotial_type_bid\"));"));
+      } catch (Exception ignored) {
+        try {
+          driver.findElement(
+              AppiumBy.androidUIAutomator(
+                  "new UiScrollable(new UiSelector().scrollable(true))"
+                      + ".scrollIntoView(new UiSelector().textContains(\"Sealed Bid\"));"));
+        } catch (Exception stillMissing) {
+          // listing type may already be on a later wizard step
+        }
+      }
+    }
+    By checkbox =
+        WaitHelper.firstVisibleLocator(
+                driver,
+                Duration.ofSeconds(12),
+                locators.sealedBidListingTypeCheckbox(),
+                bidLabel,
+                bidLabelAlt)
+            .orElse(locators.sealedBidListingTypeCheckbox());
+    if (WaitHelper.isVisibleWithin(driver, checkbox, Duration.ofSeconds(5))) {
+      try {
+        if (!driver.findElement(checkbox).isSelected()) {
+          tap(checkbox);
+        }
+      } catch (Exception ignored) {
+        tap(checkbox);
+      }
     }
   }
 

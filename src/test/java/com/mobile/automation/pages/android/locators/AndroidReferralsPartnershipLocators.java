@@ -46,7 +46,7 @@ public class AndroidReferralsPartnershipLocators implements ReferralsPartnership
   @Override
   public By visibleToolbarTitle(String title) {
     return AndroidLocatorSupport.uiAutomator(
-        "new UiSelector().text(\"" + escape(title) + "\")");
+        "new UiSelector().textContains(\"" + escape(title) + "\")");
   }
 
   @Override

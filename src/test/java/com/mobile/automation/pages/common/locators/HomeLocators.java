@@ -24,6 +24,10 @@ public interface HomeLocators {
 
   By instantBuyListingsEntry();
 
+  By instantBuySectionHeading();
+
+  By offerSectionHeading();
+
   By firstInstantBuyProductTile();
 
   By instantBuyPricedProductLabel();

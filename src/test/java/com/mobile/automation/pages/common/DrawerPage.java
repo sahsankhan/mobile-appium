@@ -37,7 +37,11 @@ public class DrawerPage extends BasePage {
   public void tapLogOut() {
     waitForDrawer();
     scrollLogOutIntoView();
-    tap(locators.logOutRow());
+    By row =
+        WaitHelper.firstVisibleLocator(
+                driver, Duration.ofSeconds(5), locators.logOutRow(), locators.logOutLabel())
+            .orElse(locators.logOutLabel());
+    tap(row);
   }
 
   public void expandDrawerCategory(String categoryTitle) {
@@ -129,17 +133,33 @@ public class DrawerPage extends BasePage {
 
   private void scrollLogOutIntoView() {
     if (platform != Platform.ANDROID) {
-      WaitHelper.visible(driver, locators.logOutRow());
+      WaitHelper.waitForAnyVisible(
+          driver, Duration.ofSeconds(15), locators.logOutRow(), locators.logOutLabel());
       return;
     }
-    By logOut = locators.logOutRow();
-    if (WaitHelper.isVisibleWithin(driver, logOut, Duration.ofSeconds(2))) {
+    if (WaitHelper.isVisibleWithin(driver, locators.logOutRow(), Duration.ofSeconds(2))
+        || WaitHelper.isVisibleWithin(driver, locators.logOutLabel(), Duration.ofSeconds(2))) {
       return;
     }
-    driver.findElement(
-        AppiumBy.androidUIAutomator(
-            "new UiScrollable(new UiSelector().scrollable(true))"
-                + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/llLogOut\"));"));
-    WaitHelper.visible(driver, logOut, Duration.ofSeconds(15));
+    try {
+      driver.findElement(
+          AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/rv_category\"))"
+                  + ".scrollIntoView(new UiSelector().textContains(\"Log Out\"));"));
+    } catch (Exception ignored) {
+      try {
+        driver.findElement(
+            AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().scrollable(true))"
+                    + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/llLogOut\"));"));
+      } catch (Exception stillMissing) {
+        driver.findElement(
+            AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().scrollable(true))"
+                    + ".scrollIntoView(new UiSelector().textContains(\"Log Out\"));"));
+      }
+    }
+    WaitHelper.waitForAnyVisible(
+        driver, Duration.ofSeconds(15), locators.logOutRow(), locators.logOutLabel());
   }
 }

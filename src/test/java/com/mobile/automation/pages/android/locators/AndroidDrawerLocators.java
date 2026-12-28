@@ -28,6 +28,12 @@ public class AndroidDrawerLocators implements DrawerLocators {
   }
 
   @Override
+  public By logOutLabel() {
+    return AndroidLocatorSupport.uiAutomator(
+        "new UiSelector().textContains(\"Log Out\")");
+  }
+
+  @Override
   public By drawerCategoryTitle(String title) {
     return AndroidLocatorSupport.uiAutomator(
         "new UiSelector().resourceId(\""

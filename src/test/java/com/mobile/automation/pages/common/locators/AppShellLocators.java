@@ -7,4 +7,10 @@ public interface AppShellLocators {
 
   /** Optional anchor text shown after launch (smoke). Override per app. */
   By readyStateAnchor();
+
+  /** Signed-in home search field — relaunch often skips login. */
+  By signedInHomeAnchor();
+
+  /** Bottom Home tab as an extra signed-in ready signal. */
+  By signedInHomeTab();
 }

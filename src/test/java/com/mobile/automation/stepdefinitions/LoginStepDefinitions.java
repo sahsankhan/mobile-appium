@@ -38,13 +38,17 @@ public class LoginStepDefinitions {
 
   @When("I sign in with configured test credentials")
   public void iSignInWithConfiguredTestCredentials() {
-    String email = TestConfig.get("test.user.email");
-    String password = TestConfig.get("test.user.password");
-    if (email.isBlank() || password.isBlank()) {
-      throw new PendingException(
-          "Set test.user.email and test.user.password in config.properties or -D system properties");
+    // Username works on login; email of the same account can return "bad credentials".
+    String identity = TestConfig.get("test.user.username");
+    if (identity.isBlank()) {
+      identity = TestConfig.get("test.user.email");
     }
-    PageFactory.loginPage().signIn(email, password);
+    String password = TestConfig.get("test.user.password");
+    if (identity.isBlank() || password.isBlank()) {
+      throw new PendingException(
+          "Set test.user.username (or test.user.email) and test.user.password in config.properties or -D system properties");
+    }
+    PageFactory.loginPage().signIn(identity, password);
   }
 
   @Then("I should still be on the login screen")

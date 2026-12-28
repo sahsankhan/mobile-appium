@@ -17,4 +17,14 @@ public class IosAppShellLocators implements AppShellLocators {
     return AppiumBy.iOSNsPredicateString(
         "label CONTAINS[c] '" + escaped + "' OR name CONTAINS[c] '" + escaped + "'");
   }
+
+  @Override
+  public By signedInHomeAnchor() {
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'Search'");
+  }
+
+  @Override
+  public By signedInHomeTab() {
+    return AppiumBy.iOSNsPredicateString("label == 'Home'");
+  }
 }

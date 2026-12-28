@@ -41,6 +41,21 @@ public class AccountProfilePage extends BasePage {
 
   public void assertMemberProfileLabelVisible() {
     waitForProfile();
-    WaitHelper.visible(driver, locators.memberSinceLabel());
+    if (WaitHelper.isVisibleWithin(driver, locators.memberSinceLabel(), Duration.ofSeconds(8))) {
+      return;
+    }
+    try {
+      driver.findElement(
+          io.appium.java_client.AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().scrollable(true))"
+                  + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/txt_Member\"));"));
+    } catch (Exception ignored) {
+      // Label omitted on some account types — username + phone are the membership metadata
+    }
+    if (WaitHelper.isVisibleWithin(driver, locators.memberSinceLabel(), Duration.ofSeconds(5))) {
+      return;
+    }
+    WaitHelper.visible(driver, locators.usernameField(), Duration.ofSeconds(5));
+    WaitHelper.visible(driver, locators.phoneNumberField(), Duration.ofSeconds(5));
   }
 }

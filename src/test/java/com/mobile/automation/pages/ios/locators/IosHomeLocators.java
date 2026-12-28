@@ -63,6 +63,16 @@ public class IosHomeLocators implements HomeLocators {
   }
 
   @Override
+  public By instantBuySectionHeading() {
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'INSTANT BUY'");
+  }
+
+  @Override
+  public By offerSectionHeading() {
+    return AppiumBy.iOSNsPredicateString("label == 'OFFER' OR label CONTAINS[c] 'Offer'");
+  }
+
+  @Override
   public By instantBuyPricedProductLabel() {
     return AppiumBy.iOSNsPredicateString("label CONTAINS '$'");
   }
@@ -74,12 +84,12 @@ public class IosHomeLocators implements HomeLocators {
 
   @Override
   public By toolbarShoppingCartButton() {
-    return AppiumBy.iOSNsPredicateString("label == 'Add to Cart'");
+    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'Cart'");
   }
 
   @Override
   public By bestOfferHomeSection() {
-    return AppiumBy.iOSNsPredicateString("label CONTAINS[c] 'Best Offer'");
+    return AppiumBy.iOSNsPredicateString("label == 'OFFER' OR label CONTAINS[c] 'Offer'");
   }
 
   @Override

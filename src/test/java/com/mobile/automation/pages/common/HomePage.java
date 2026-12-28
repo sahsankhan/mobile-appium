@@ -4,7 +4,9 @@ import com.mobile.automation.config.Platform;
 import com.mobile.automation.pages.android.locators.AndroidHomeLocators;
 import com.mobile.automation.pages.common.locators.HomeLocators;
 import com.mobile.automation.pages.ios.locators.IosHomeLocators;
+import com.mobile.automation.utils.BlockingDialogHelper;
 import com.mobile.automation.utils.WaitHelper;
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import java.time.Duration;
 import org.openqa.selenium.By;
@@ -25,15 +27,34 @@ public class HomePage extends BasePage {
   }
 
   public boolean isHomeScreenDisplayed() {
-    return WaitHelper.isVisibleWithin(driver, locators.productSearchField(), Duration.ofSeconds(5));
+    BlockingDialogHelper.dismissAnrIfPresent(driver);
+    return WaitHelper.isVisibleWithin(driver, locators.productSearchField(), Duration.ofSeconds(5))
+        || WaitHelper.isVisibleWithin(driver, locators.bottomNavHome(), Duration.ofSeconds(2));
   }
 
   public void waitForHomeScreen() {
-    WaitHelper.visible(driver, locators.productSearchField());
+    BlockingDialogHelper.dismissAnrIfPresent(driver);
+    boolean ready =
+        WaitHelper.waitForAnyVisible(
+            driver,
+            Duration.ofSeconds(60),
+            locators.productSearchField(),
+            locators.bottomNavHome());
+    if (!ready) {
+      WaitHelper.visible(driver, locators.productSearchField());
+    }
   }
 
   public void openHamburgerMenu() {
-    tap(locators.hamburgerMenuButton());
+    BlockingDialogHelper.dismissAnrIfPresent(driver);
+    WaitHelper.clickableAny(
+            driver,
+            Duration.ofSeconds(60),
+            locators.hamburgerMenuButton(),
+            AppiumBy.id("com.bynfor.dev:id/imgMenu"),
+            AppiumBy.accessibilityId("Open navigation drawer"),
+            AppiumBy.accessibilityId("Bynfor"))
+        .click();
   }
 
   public void openBottomTabHome() {
@@ -102,18 +123,36 @@ public class HomePage extends BasePage {
     waitForHomeScreen();
     dismissMomentRewardBannerIfPresent();
     scrollInstantBuyEntryIntoViewIfNeeded();
-    tap(locators.instantBuyListingsEntry());
+    By entry =
+        WaitHelper.firstVisibleLocator(
+                driver,
+                Duration.ofSeconds(8),
+                locators.instantBuyListingsEntry(),
+                locators.instantBuySectionHeading())
+            .orElse(locators.instantBuySectionHeading());
+    tap(entry);
   }
 
   private void scrollInstantBuyEntryIntoViewIfNeeded() {
-    if (platform == Platform.ANDROID
-        && !WaitHelper.isVisibleWithin(driver, locators.instantBuyListingsEntry(), Duration.ofSeconds(2))) {
-      driver.findElement(
-          io.appium.java_client.AppiumBy.androidUIAutomator(
-              "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/nestedScrollView\"))"
-                  + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/tvBuyNow\"));"));
+    if (platform != Platform.ANDROID) {
+      WaitHelper.visible(driver, locators.instantBuySectionHeading(), Duration.ofSeconds(10));
+      return;
     }
-    WaitHelper.visible(driver, locators.instantBuyListingsEntry(), Duration.ofSeconds(10));
+    if (WaitHelper.isVisibleWithin(driver, locators.instantBuyListingsEntry(), Duration.ofSeconds(2))
+        || WaitHelper.isVisibleWithin(driver, locators.instantBuySectionHeading(), Duration.ofSeconds(2))) {
+      return;
+    }
+    try {
+      driver.findElement(
+          AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/nestedScrollView\"))"
+                  + ".scrollIntoView(new UiSelector().textContains(\"INSTANT BUY\"));"));
+    } catch (Exception ignored) {
+      driver.findElement(
+          AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().scrollable(true))"
+                  + ".scrollIntoView(new UiSelector().textContains(\"INSTANT BUY\"));"));
+    }
   }
 
   public void openFirstInstantBuyProductFromListings() {
@@ -145,7 +184,14 @@ public class HomePage extends BasePage {
   }
 
   public void openToolbarShoppingCart() {
-    tap(locators.toolbarShoppingCartButton());
+    BlockingDialogHelper.dismissAnrIfPresent(driver);
+    WaitHelper.clickableAny(
+            driver,
+            Duration.ofSeconds(30),
+            locators.toolbarShoppingCartButton(),
+            AppiumBy.accessibilityId("Cart"),
+            AppiumBy.accessibilityId("Shopping Cart"))
+        .click();
   }
 
   public void openBestOfferListingAtIndex(int zeroBasedIndex) {
@@ -160,11 +206,20 @@ public class HomePage extends BasePage {
       WaitHelper.visible(driver, locators.bestOfferHomeSection(), Duration.ofSeconds(10));
       return;
     }
-    if (!WaitHelper.isVisibleWithin(driver, locators.bestOfferHomeSection(), Duration.ofSeconds(2))) {
+    if (WaitHelper.isVisibleWithin(driver, locators.bestOfferHomeSection(), Duration.ofSeconds(2))
+        || WaitHelper.isVisibleWithin(driver, locators.offerSectionHeading(), Duration.ofSeconds(2))) {
+      return;
+    }
+    try {
       driver.findElement(
-          io.appium.java_client.AppiumBy.androidUIAutomator(
+          AppiumBy.androidUIAutomator(
               "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/nestedScrollView\"))"
-                  + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/lnSimplified_bestOffer\"));"));
+                  + ".scrollIntoView(new UiSelector().textContains(\"OFFER\"));"));
+    } catch (Exception ignored) {
+      driver.findElement(
+          AppiumBy.androidUIAutomator(
+              "new UiScrollable(new UiSelector().scrollable(true))"
+                  + ".scrollIntoView(new UiSelector().textContains(\"OFFER\"));"));
     }
     WaitHelper.visible(driver, locators.bestOfferHomeSection(), Duration.ofSeconds(15));
   }

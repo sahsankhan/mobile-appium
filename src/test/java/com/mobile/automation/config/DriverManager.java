@@ -41,6 +41,9 @@ public final class DriverManager {
             case IOS -> new IOSDriver(server, iosOptions());
           };
       driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+      if (driver instanceof AndroidDriver android) {
+        android.setSetting("waitForIdleTimeout", 0);
+      }
       DRIVER.set(driver);
     } catch (MalformedURLException e) {
       throw new IllegalStateException("Invalid Appium server URL", e);
@@ -64,7 +67,8 @@ public final class DriverManager {
     options.setAutoGrantPermissions(TestConfig.getBoolean("auto.grant.permissions", true));
     options.setNoReset(TestConfig.getBoolean("no.reset", false));
     options.setFullReset(TestConfig.getBoolean("full.reset", false));
-    options.setNewCommandTimeout(Duration.ofSeconds(TestConfig.getInt("element.timeout.seconds", 60)));
+    options.setNewCommandTimeout(Duration.ofSeconds(TestConfig.getInt("appium.command.timeout.seconds", 180)));
+    options.setDisableWindowAnimation(true);
     return options;
   }
 
