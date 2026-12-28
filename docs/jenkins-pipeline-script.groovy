@@ -238,8 +238,13 @@ pipeline {
 
                         set +e
                         if [ -z "$(printf '%s' "$CASES_TEXT" | tr -d '[:space:]')" ]; then
-                            echo "Full suite: mvn clean test -P${PROFILE} -Dandroid.udid=${UDID}"
-                            mvn -B clean test -P"${PROFILE}" -Dandroid.udid="${UDID}"
+                            if [ "$PROFILE" = "regression" ]; then
+                                echo "Android regression: mvn clean test -Pandroid -Dcucumber.filter.tags=@android and @regression -Dandroid.udid=${UDID}"
+                                mvn -B clean test -Pandroid -Dandroid.udid="${UDID}" -Dcucumber.filter.tags="@android and @regression"
+                            else
+                                echo "Full suite: mvn clean test -Pandroid -P${PROFILE} -Dandroid.udid=${UDID}"
+                                mvn -B clean test -Pandroid -P"${PROFILE}" -Dandroid.udid="${UDID}"
+                            fi
                             MVN_RC=$?
                         else
                             TAGS=""

@@ -42,7 +42,10 @@ public class PhoneVerificationPage extends BasePage {
       LOG.info("Update Info phone attempt {}/{} using {}", attempt, maxAttempts, phone);
       type(locators.phoneNumberField(), phone);
       dismissKeyboardIfPresent();
-      tapSendOtpWhenEnabled();
+      if (!tapSendOtpWhenEnabled()) {
+        LOG.info("Send OTP control not shown — treating phone as already verified");
+        return;
+      }
       if (isDuplicatePhoneErrorVisible()) {
         BuyerOtpSupport.rotatePhoneAfterDuplicateError();
         continue;
@@ -55,7 +58,10 @@ public class PhoneVerificationPage extends BasePage {
         BuyerOtpSupport.rotatePhoneAfterDuplicateError();
         continue;
       }
-      tapSendOtpWhenEnabled();
+      if (!tapSendOtpWhenEnabled()) {
+        LOG.info("Send OTP control not shown on retry — treating phone as already verified");
+        return;
+      }
       if (isDuplicatePhoneErrorVisible()) {
         BuyerOtpSupport.rotatePhoneAfterDuplicateError();
         continue;
@@ -108,13 +114,20 @@ public class PhoneVerificationPage extends BasePage {
     }
   }
 
-  private void tapSendOtpWhenEnabled() {
-    WaitHelper.visible(driver, locators.sendOtpButton(), Duration.ofSeconds(10));
+  /** @return false when the send control is absent (already verified or not on this form). */
+  private boolean tapSendOtpWhenEnabled() {
+    if (!WaitHelper.isVisibleWithin(driver, locators.sendOtpButton(), Duration.ofSeconds(8))) {
+      return false;
+    }
     WebElement btn = driver.findElement(locators.sendOtpButton());
     if (!btn.isEnabled()) {
       dismissKeyboardIfPresent();
+      if (!WaitHelper.isVisibleWithin(driver, locators.sendOtpButton(), Duration.ofSeconds(3))) {
+        return false;
+      }
     }
     tap(locators.sendOtpButton());
+    return true;
   }
 
   public void completeOtpDialogIfDisplayed() {

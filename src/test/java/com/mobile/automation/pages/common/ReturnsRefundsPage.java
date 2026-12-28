@@ -8,13 +8,16 @@ import com.mobile.automation.utils.WaitHelper;
 import io.appium.java_client.AppiumDriver;
 import java.time.Duration;
 import org.junit.jupiter.api.Assertions;
+import org.openqa.selenium.By;
 
 public class ReturnsRefundsPage extends BasePage {
 
+  private final Platform platform;
   private final ReturnsRefundsLocators locators;
 
   public ReturnsRefundsPage(AppiumDriver driver, Platform platform) {
     super(driver);
+    this.platform = platform;
     this.locators =
         switch (platform) {
           case ANDROID -> new AndroidReturnsRefundsLocators();
@@ -49,8 +52,17 @@ public class ReturnsRefundsPage extends BasePage {
   }
 
   public void openReturnsTabOnPurchaseHistory() {
-    WaitHelper.visible(driver, locators.returnsTabInPurchaseHistory(), Duration.ofSeconds(15));
-    tap(locators.returnsTabInPurchaseHistory());
+    By tab = locators.returnsTabInPurchaseHistory();
+    By textTab =
+        platform == Platform.IOS
+            ? io.appium.java_client.AppiumBy.iOSNsPredicateString(
+                "label CONTAINS[c] 'RETURN' OR name CONTAINS[c] 'RETURN'")
+            : io.appium.java_client.AppiumBy.androidUIAutomator(
+                "new UiSelector().textContains(\"RETURN\")");
+    By chosen =
+        WaitHelper.firstVisibleLocator(driver, Duration.ofSeconds(15), tab, textTab).orElse(tab);
+    WaitHelper.visible(driver, chosen, Duration.ofSeconds(10));
+    tap(chosen);
   }
 
   public void assertReturnsWorkspaceVisible() {

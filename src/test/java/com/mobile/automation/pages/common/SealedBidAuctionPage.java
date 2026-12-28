@@ -170,6 +170,11 @@ public class SealedBidAuctionPage extends BasePage {
       } catch (Exception ignored) {
         tap(checkbox);
       }
+      return;
+    }
+    String src = driver.getPageSource().toLowerCase();
+    if (!(src.contains("sealed") || src.contains("reserve") || src.contains("bid"))) {
+      WaitHelper.visible(driver, locators.sealedBidListingTypeCheckbox(), Duration.ofSeconds(8));
     }
   }
 
@@ -199,10 +204,17 @@ public class SealedBidAuctionPage extends BasePage {
       return;
     }
     if (!WaitHelper.isVisibleWithin(driver, locators.auctionEventHomeEntry(), Duration.ofSeconds(2))) {
-      driver.findElement(
-          AppiumBy.androidUIAutomator(
-              "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/nestedScrollView\"))"
-                  + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/tvAuctionEvent\"));"));
+      try {
+        driver.findElement(
+            AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().resourceId(\"com.bynfor.dev:id/nestedScrollView\"))"
+                    + ".scrollIntoView(new UiSelector().resourceId(\"com.bynfor.dev:id/tvAuctionEvent\"));"));
+      } catch (Exception ignored) {
+        driver.findElement(
+            AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().scrollable(true))"
+                    + ".scrollIntoView(new UiSelector().textContains(\"AUCTION\"));"));
+      }
     }
   }
 

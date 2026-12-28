@@ -50,7 +50,25 @@ public final class DriverManager {
       DRIVER.set(driver);
     } catch (MalformedURLException e) {
       throw new IllegalStateException("Invalid Appium server URL", e);
+    } catch (RuntimeException first) {
+      if (platform != Platform.ANDROID || !isAppStartTimeout(first)) {
+        throw first;
+      }
+      try {
+        URL server = new URL(TestConfig.appiumServerUrl());
+        AndroidDriver retry = new AndroidDriver(server, androidOptions());
+        retry.manage().timeouts().implicitlyWait(Duration.ZERO);
+        retry.setSetting("waitForIdleTimeout", 0);
+        DRIVER.set(retry);
+      } catch (MalformedURLException e) {
+        throw new IllegalStateException("Invalid Appium server URL", e);
+      }
     }
+  }
+
+  private static boolean isAppStartTimeout(Throwable error) {
+    String message = String.valueOf(error.getMessage());
+    return message.contains("am start-activity") || message.contains("Cannot start the");
   }
 
   private static UiAutomator2Options androidOptions() {
@@ -71,6 +89,7 @@ public final class DriverManager {
     options.setNoReset(TestConfig.getBoolean("no.reset", false));
     options.setFullReset(TestConfig.getBoolean("full.reset", false));
     options.setNewCommandTimeout(Duration.ofSeconds(TestConfig.getInt("appium.command.timeout.seconds", 180)));
+    options.setAdbExecTimeout(Duration.ofMillis(TestConfig.getInt("android.adb.exec.timeout.ms", 120000)));
     options.setDisableWindowAnimation(true);
     return options;
   }

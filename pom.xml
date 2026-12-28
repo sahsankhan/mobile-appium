@@ -127,6 +127,13 @@
       </properties>
     </profile>
     <profile>
+      <id>android-regression</id>
+      <properties>
+        <platform>android</platform>
+        <cucumber.filter.tags>@android and @regression</cucumber.filter.tags>
+      </properties>
+    </profile>
+    <profile>
       <id>android-smoke</id>
       <properties>
         <platform>android</platform>

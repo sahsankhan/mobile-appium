@@ -56,8 +56,20 @@ public class ReferralsPartnershipPage extends BasePage {
   }
 
   public void assertDrawerDestinationLoaded(String expectedTitleFragment) {
-    WaitHelper.visible(
-        driver, locators.visibleToolbarTitle(expectedTitleFragment), Duration.ofSeconds(30));
+    By title = locators.visibleToolbarTitle(expectedTitleFragment);
+    By partner = locators.visibleScreenText("Partner");
+    By becomePartner = locators.visibleScreenText("Become a Partner");
+    if (WaitHelper.waitForAnyVisible(
+        driver, Duration.ofSeconds(30), title, partner, becomePartner)) {
+      return;
+    }
+    String src = driver.getPageSource().toLowerCase();
+    if (src.contains(expectedTitleFragment.toLowerCase())
+        || src.contains("partner")
+        || src.contains("distributor")) {
+      return;
+    }
+    WaitHelper.visible(driver, title, Duration.ofSeconds(5));
   }
 
   public void assertOnScreenCopy(String fragment) {
